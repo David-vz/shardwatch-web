@@ -6390,12 +6390,12 @@ function sellTower(t){if(!towers.includes(t))return;up_remove(t,sellValue(t));ui
 const up_it=(id,name,icon,desc,base,grow,max,use,can)=>({id,name,icon,desc,cost:base,base,grow,max,use,can,count:0});
 const up_live=()=>foes.some(f=>!f.dead);
 const SHOP=[
- up_it('cake','Honey Puddle Cake','🍰','Mends 3 crystal lives.',150,1.5,99,()=>lives=Math.max(lives,Math.min(20,lives+3)),()=>lives<20),
- up_it('horn','Squeaky War Horn','📯','All heroes attack much faster for 25 seconds.',120,1.25,99,()=>up_bonus.horn=25,()=>up_bonus.horn<=0),
- up_it('frost','Frosty Pond Pop','🍧','Freezes every foe for 4 seconds (bosses 1).',100,1.25,99,()=>foes.forEach(f=>f.stun=f.boss?1:4),up_live),
- up_it('bomb','Bubble Bath Bomb','🫧','Pops 35% health from foes (bosses 7%).',180,1.35,99,()=>{for(const f of[...foes]){if(f.dead)continue;const p=f.g.position;shockwave(p.x,p.z,.6,0x9fe8ff);hurt(f,f.max*(f.boss?.07:.35))}},up_live),
- up_it('crumbs','Golden Breadcrumbs','🍞','Permanent: +12% gold from kills.',300,1.8,4,()=>up_bonus.gold++),
- up_it('feather','Lucky Down Feather','🪶','Permanent: +8% hero damage, ultimates more often.',350,1.6,6,()=>up_bonus.might++)];
+ up_it('cake','Honey Puddle Cake','🍰','Restores 3 crystal lives.',150,1.5,99,()=>lives=Math.max(lives,Math.min(20,lives+3)),()=>lives<20),
+ up_it('horn','Squeaky War Horn','📯','Heroes attack faster for 25s.',120,1.25,99,()=>up_bonus.horn=25,()=>up_bonus.horn<=0),
+ up_it('frost','Frosty Pond Pop','🍧','Freezes all foes 4s (bosses 1s).',100,1.25,99,()=>foes.forEach(f=>f.stun=f.boss?1:4),up_live),
+ up_it('bomb','Bubble Bath Bomb','🫧','Pops 35% of every foe\'s health (bosses 7%).',180,1.35,99,()=>{for(const f of[...foes]){if(f.dead)continue;const p=f.g.position;shockwave(p.x,p.z,.6,0x9fe8ff);hurt(f,f.max*(f.boss?.07:.35))}},up_live),
+ up_it('crumbs','Golden Breadcrumbs','🍞','+12% gold from kills, permanent.',300,1.8,4,()=>up_bonus.gold++),
+ up_it('feather','Lucky Down Feather','🪶','+8% hero damage, faster ultimates, permanent.',350,1.6,6,()=>up_bonus.might++)];
 function shopState(id){const s=SHOP.find(x=>x.id==id);return s?{count:s.count,ok:!over&&s.count<s.max&&gold>=s.cost&&(!s.can||!!s.can())}:{count:0,ok:false}}
 function buyItem(id){const s=SHOP.find(x=>x.id==id);if(!s||!shopState(id).ok)return false;gold-=s.cost;s.count++;s.use();s.cost=Math.round(s.base*Math.pow(s.grow,s.count)/5)*5;banner(s.name+'!');ui();return true}
 
@@ -10948,9 +10948,9 @@ function sh_stir(){const s=sh_;s.away=0;if(s.asleep){s.asleep=false;s.duck.play(
 function sh_boop(){const s=sh_,d=s.duck;d.squish=1;sh_talk('boop');d.bone('head',s.v);for(let i=0;i<6;i++)s.pool.emit('heart',s.v.x+rnd(.4,-.4),s.v.y+rnd(.5,.1),s.v.z+.7,{v:[rnd(.3,-.3),rnd(.8,.4),0],size:rnd(.18,.1),life:rnd(1.4,.9),rot:rnd(.3,-.3)});if(!d.busy()){d.clip='';d.play('wiggle',.15)}window.playSfx?.('quack1',{vol:.5,gap:.3,max:1});s.fidget=7}
 function sh_card(){const s=sh_;s.gold.textContent=Math.floor(gold);for(const o of s.items)sh_tag(o);sh_info()}
 function sh_info(){const s=sh_,i=s.hov>=0?s.hov:s.sel>=0?s.sel:s.shown,o=s.items[i];s.shown=o?i:-1;s.card.classList.toggle('none',!o);
- const q=c=>s.card.querySelector(c);if(!o){q('h3').textContent='';q('p').textContent='Point at a ware to read about it. Click to choose.';q('small').textContent='';return}
+ const q=c=>s.card.querySelector(c);if(!o){q('h3').textContent='';q('p').textContent='Point at a ware. Click to pick.';q('small').textContent='';return}
  const it=SHOP.find(x=>x.id==o.it.id),st=shopState(it.id),out=it.count>=it.max;q('h3').textContent=it.name;q('p').textContent=it.desc;
- q('small').textContent=[st.count?'Bought: '+st.count:'',st.ok?'':out?'Sold out':gold<it.cost?'You need '+Math.ceil(it.cost-gold)+' more gold':'Not needed right now'].filter(Boolean).join(' · ');
+ q('small').textContent=[st.count?'Bought: '+st.count:'',st.ok?'':out?'Sold out':gold<it.cost?'You need '+Math.ceil(it.cost-gold)+' more gold':'Not needed now'].filter(Boolean).join(' · ');
  s.buy.innerHTML=out?'Sold out':'Buy <b class="coin"></b> '+it.cost;s.buy.setAttribute('aria-disabled',!st.ok);s.buy.setAttribute('aria-label','Buy '+it.name+' for '+it.cost+' gold')}
 function sh_select(i){const s=sh_;if(i>=0&&i==s.sel)return;s.sel=i;if(i<0)s.shown=-1;sh_info();if(i>=0){sh_talk(s.items[i].it.id,.5);s.idle=10;s.fidget=8;
   const o=s.items[i];s.pool.burst('star',o.base.position.x,o.y+.4,o.base.position.z+.25,10,.8,{size:.09,color:0xffe29a,life:.7})}}
@@ -12086,7 +12086,7 @@ document.addEventListener('pointerleave',ttHide);
 /* ---- short notes: why something did not happen ---- */
 let toastT=0;
 function toast(msg,icon='x'){const t=$('toast');t.innerHTML=ic(icon)+'<span></span>';t.lastChild.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2000)}
-{const p0=place;place=function(cx,cy){if(!over&&build){if(up_blocked(cx,cy))toast('Heroes stand on open grass, not on the road or scenery');else if(gold<U[build].cost&&build!='suzuna')toast(`${Math.ceil(U[build].cost-gold)} more gold needed`,'gold')}return p0.apply(this,arguments)}}
+{const p0=place;place=function(cx,cy){if(!over&&build){if(up_blocked(cx,cy))toast('Heroes need open grass');else if(gold<U[build].cost&&build!='suzuna')toast(`${Math.ceil(U[build].cost-gold)} more gold needed`,'gold')}return p0.apply(this,arguments)}}
 
 /* drawers: bestiary, settings; the shop is its own 3D scene */
 const uiDrawer=id=>{for(const d of ['sets','best'])$(d).classList.toggle('open',d==id&&!$(d).classList.contains('open'));if(id=='best'&&$('best').classList.contains('open'))uiBest();};
@@ -12348,75 +12348,76 @@ const cxAura=t=>t.key=='white'?(1.12+.08*t.tier+.01*t.lvl+(up_mech(t)=='holy'?.1
 
 /* ---------- what each rank does, in the game's own numbers ---------- */
 function cxFacts(t){
- const k=t.key,m=up_mech(t),T=Math.min(t.tier,5),a=cxAtk(t),n=a.n,f=[],crit=`Crit chance ${cxP(.12+.07*T)} for 220% damage.`;
- const aura=cxAura(t),auraTxt=aura?`Aura: other heroes within 2.2 tiles deal ${cxP(aura)} more damage (the best nearby aura applies; auras do not stack).`:'';
- if(k=='warrior'){
-  if(m=='blade')f.push('Two spins: every foe in reach takes 170% damage per swing.',`Bleed: ${cxF(n*.35*(T-1))} damage per second for 2 s on every foe hit, refreshed by the next swing (${cxP(.35*(T-1))} of a hit per second).`);
-  else if(m=='quake')f.push(`Ground slam stuns every foe in reach for ${cxR(.25+.15*T,2)} s (bosses ${cxR((.25+.15*T)*.2,2)} s); a stunned foe is then immune to stuns for 3 times as long.`,`Shoves normal foes back ${cxR(.12*T,2)} tiles along the road, but only about once per stun: a foe that was just stunned is immune, and so is not shoved, for 3 times as long.`);
-  else if(m=='cry')f.push(`Marks every foe in reach: +30% damage taken from every hero for ${cxR(1.5+.2*T,1)} s.`,'Own damage ×1.3 (counted in the DPS figures, not in the Damage figure).',`Rallying aura: heroes within 2.2 tiles of a Warlord deal ${cxP(.08+.05*t.tier)} more damage (best aura applies, no stacking).`);
-  else f.push('Whirling slash hits every foe in reach for full damage.')}
- else if(k=='ranger'){
-  if(m=='multi')f.push(`Looses ${T*2-1} arrows at ${T*2-1} different foes at once, 125% damage each.`,crit);
-  else if(m=='snipe')f.push('One huge, slow shot: damage ×2.4, +1.2 range, 1.7× longer between shots (all already in the numbers).',`Instantly finishes any non-boss foe below ${cxP(.1*(T-1))} health.`,`Bosses take ${cxP(.3*(T-1))} more damage.`,crit);
-  else if(m=='trap')f.push(`The arrow bursts into a thorn patch, radius ${cxR(.55+.12*T,2)} tiles.`,`Every foe inside: 125% damage, slowed ${cxR(1.2+.2*T,1)} s and bleeding ${cxF(n*.3*(T-1))} per second for 2.5 s.`);
-  else f.push(`Rapid arrows. ${crit}`,T>0?'Fires at 2 foes at once.':'Fires at 1 foe.')}
- else if(k=='black'){
-  if(m=='burn')f.push(`Wider fireball, blast radius ${cxR(.85+T*.16+.25,2)} tiles.`,`Burning: ${cxF(n*.4*(T-1))} per second for 3 s on every foe hit.`);
-  else if(m=='chain')f.push(`Lightning leaps through up to ${T*3+1} foes (each within 2.4 tiles of the last), each jump 7% weaker.`,'First hit 175% damage (bosses 250%). The ×1.2 chain bonus is counted in the DPS figures, not in the Damage figure.');
-  else if(m=='void')f.push(`Void orb, radius ${cxR(.85+.12*T,2)} tiles: damage ×1.45, plus 7% for every foe caught (up to 8).`,`Drags non-boss foes back ${cxR(.09*T,2)} tiles (a foe can be dragged once per 1.6 s).`);
-  else f.push(`Exploding fireball, blast radius ${cxR(.85+T*.16,2)} tiles.`)}
- else if(k=='white'){
-  const r=cxR(.65+T*.18,2);
-  if(m=='lantern')f.push(`Lantern light leaps through up to ${T+1} foes (each within 2 tiles), 155% damage first, 12% weaker per jump; slows 1 s.`,`Mends 1 crystal life every ${60-6*T} s.`);
-  else if(m=='still')f.push(`Pillar of frost, radius ${r} tiles: every foe is held still for ${cxR(.3*T,1)} s (bosses ${cxR(.3*T*.2,2)} s) and slowed 1.5 s.`,'Foes become frail for 3 s: +30% damage taken from every hero.');
-  else if(m=='holy')f.push(`Blazing pillar, radius ${r} tiles: damage ×${cxR(1+.4*(T-1),2)}; slows foes 1.5 s.`);
-  else f.push(`Holy pillar, radius ${r} tiles; slows foes 1.5 s.`);
-  f.push(auraTxt)}
- else if(k=='alch'){
-  const bonus=m=='midas'?.35+.25*t.tier:.15+.1*t.tier,r=cxR(.75+T*.17,2);
-  if(m=='plague')f.push(`Flask radius ${r} tiles; poison ${cxF(n*1.1*T)} per second for 3 s (${cxP(1.1*T)} of a hit per second).`,`Bosses also lose ${cxR(.15*(T-1),2)}% of their maximum health per second.`);
-  else if(m=='boom')f.push(`Flask radius ${r} tiles, then ${T+1} bomblets burst around it (30% damage, radius 0.5 each).`,`Poison ${cxF(n*.8)} per second for 3 s.`);
-  else f.push(`Poison flask, radius ${r} tiles; poison ${cxF(n*.8)} per second for 3 s.`);
-  if(m=='midas')f.push(`+${T-1} gold for every flask thrown.`);
-  f.push(`Foes this hero kills pay ${cxP(bonus)} extra gold.`)}
- else if(k=='elf'){
-  if(m=='beam')f.push(`A beam pierces every foe in a line ${cxR(a.range+1,1)} tiles long (±${cxR(.25+.07*T,2)} wide; bosses +0.5): ${cxP(1.7+.55*(T-1))} damage each.`);
-  else if(m=='volley')f.push(`${T*4-3} homing bolts at 95% damage, shared among the foes in reach.`);
-  else if(m=='moon')f.push(`Moon disc, radius ${cxR(.7+.1*T,2)} tiles: 150% damage, then an echo of ${cxP(.65+.15*T)} after 0.6 s.`);
-  else f.push('Two arcane bolts, 75% damage each.');
-  f.push('Elf Archmages hit 25% harder (counted in the DPS figures, not in the Damage figure).')}
- else if(k=='tamer'&&typeof tmAt=='function'){
-  const cap=(m=='lull'?7:11)-Math.min(t.tier,4)*.5,coef=m=='pack'?.45:m=='bond'?.95:.6;
-  f.push('Bell bolt at full damage.',`A foe worn down below ${cxP(tmAt(t))} health is bound as a companion when the Hush Bell is ready (${cap} s between rings). Bosses cannot be bound.`,
-   `Companions: ${cxSlots(t)} ${cxSlots(t)==1?'slot':'slots'}. Each bites for ${cxP(coef)} of the keeper's damage (times its species and stars) every ${cxR(a.rate*.95,2)} s.`);
-  if(m=='bond')f.push('Companions grow 25% bigger.');
-  if(m=='lull')f.push(`Chime, radius ${cxR(.6+.08*T,2)} tiles: slows foes ${cxR(1+.15*T,2)} s and makes them frail for ${cxR(.6+.15*T,2)} s (+30% damage taken).`)}
- else if(k=='suzuna'&&typeof szR=='function'){
-  const war=m=='szwar',hour=m=='szhour',gold=m=='szgold',rd=.12+.03*t.tier+(war?.02*t.tier:0),rh=.04+.012*t.tier+(hour?.012*t.tier+.03:0),many=3+(t.tier>=3?1:0)+(t.tier>=6?1:0);
-  f.push(`Golden chimes at ${many} foes, full damage each.`+(t.tier>=4?` Splash: other foes within ${cxR(.45+.05*t.tier,2)} tiles take 30%.`:''),
-   `Rally: every other hero within ${cxR(szR(t),2)} tiles of her deals ${cxP(rd)} more damage and attacks ${cxP(rh)} faster${t.tier>=2?', +0.2 range':''}. Each morale heart (hold every life through a wave, up to 5) adds 3% damage.`,
-   `Orders: every ${cxR((war?10:14)-t.tier*.6,1)} s she orders every hero in her ring to loose a volley at ×${cxR(1.4+.15*t.tier+(war?.5:0),2)} damage.`);
-  if(war)f.push('Her chimes make foes frail (+30% damage taken) for 1 s; second volley follows quickly from rank 3.');
-  if(gold)f.push(`Tribute after every wave: 40 + wave × ${cxR(1+.5*t.tier,2)} gold (other paths: 20 + wave). Foes dying inside her reach pay ${cxP(.15+.04*t.tier)} extra gold. Each volley pays gold too.`);
-  if(hour)f.push(`Her chimes slow foes ${cxR(.8+.1*t.tier,1)} s; each volley also slows every foe near her for 2 s.`)}
- return f.filter(Boolean)}
+  const k=t.key,m=up_mech(t),T=Math.min(t.tier,5),a=cxAtk(t),n=a.n,f=[],crit=`Crit ${cxP(.12+.07*T)} for 220% damage`;
+  const aura=cxAura(t),auraTxt=aura?`Aura: heroes within 2.2 tiles deal +${cxP(aura)} damage`:'';
+  if(k=='warrior'){
+   if(m=='blade')f.push('Two spins: 170% damage to every foe in reach',`Bleed ${cxF(n*.35*(T-1))} per s for 2 s (${cxP(.35*(T-1))} of a hit)`);
+   else if(m=='quake')f.push(`Slam stuns every foe in reach for ${cxR(.25+.15*T,2)} s (bosses ${cxR((.25+.15*T)*.2,2)} s)`,'Stunned foes resist stuns for 3× as long',`Pushes foes back ${cxR(.12*T,2)} tiles (bosses stay put)`);
+   else if(m=='cry')f.push(`Marks foes in reach: +30% damage taken for ${cxR(1.5+.2*T,1)} s`,'Own damage ×1.3 (DPS only)',`Aura: heroes within 2.2 tiles deal +${cxP(.08+.05*t.tier)} damage`);
+   else f.push('Whirling slash: full damage to every foe in reach')}
+  else if(k=='ranger'){
+   if(m=='multi')f.push(`${T*2-1} arrows at ${T*2-1} foes, 125% damage each`,crit);
+   else if(m=='snipe')f.push('One slow shot: ×2.4 damage, +1.2 range, 1.7× longer between shots (all in the numbers)',`Finishes non-boss foes below ${cxP(.1*(T-1))} health`,`Bosses take +${cxP(.3*(T-1))} damage`,crit);
+   else if(m=='trap')f.push(`Thorn patch, radius ${cxR(.55+.12*T,2)} tiles`,`Foes inside: 125% damage, slowed ${cxR(1.2+.2*T,1)} s, bleed ${cxF(n*.3*(T-1))} per s for 2.5 s`);
+   else f.push(T>0?'Hits 2 foes at once':'Hits 1 foe',crit)}
+  else if(k=='black'){
+   if(m=='burn')f.push(`Fireball, radius ${cxR(.85+T*.16+.25,2)} tiles`,`Burn ${cxF(n*.4*(T-1))} per s for 3 s`);
+   else if(m=='chain')f.push(`Lightning jumps up to ${T*3+1} foes (within 2.4 tiles), 7% weaker each jump`,'First hit 175% (bosses 250%). Chain ×1.2: DPS only');
+   else if(m=='void')f.push(`Void orb, radius ${cxR(.85+.12*T,2)} tiles: ×1.45 damage, +7% per foe caught (up to 8)`,`Pulls foes back ${cxR(.09*T,2)} tiles (not bosses, once per 1.6 s)`);
+   else f.push(`Fireball, radius ${cxR(.85+T*.16,2)} tiles`)}
+  else if(k=='white'){
+   const r=cxR(.65+T*.18,2);
+   if(m=='lantern')f.push(`Light jumps up to ${T+1} foes (within 2 tiles): 155% first, 12% less per jump, slows 1 s`,`Mends 1 crystal life every ${60-6*T} s`);
+   else if(m=='still')f.push(`Frost pillar, radius ${r} tiles: foes freeze ${cxR(.3*T,1)} s (bosses ${cxR(.3*T*.2,2)} s), slowed 1.5 s`,'Frail for 3 s: +30% damage taken from every hero');
+   else if(m=='holy')f.push(`Blazing pillar, radius ${r} tiles: ×${cxR(1+.4*(T-1),2)} damage, slows 1.5 s`);
+   else f.push(`Holy pillar, radius ${r} tiles, slows 1.5 s`);
+   f.push(auraTxt)}
+  else if(k=='alch'){
+   const bonus=m=='midas'?.35+.25*t.tier:.15+.1*t.tier,r=cxR(.75+T*.17,2);
+   if(m=='plague')f.push(`Flask, radius ${r} tiles. Poison ${cxF(n*1.1*T)} per s for 3 s (${cxP(1.1*T)} of a hit)`,`Bosses also lose ${cxR(.15*(T-1),2)}% max health per s`);
+   else if(m=='boom')f.push(`Flask, radius ${r} tiles, then ${T+1} bomblets (30% damage, radius 0.5)`,`Poison ${cxF(n*.8)} per s for 3 s`);
+   else f.push(`Flask, radius ${r} tiles. Poison ${cxF(n*.8)} per s for 3 s`);
+   if(m=='midas')f.push(`+${T-1} gold per flask thrown`);
+   f.push(`Its kills pay +${cxP(bonus)} gold`)}
+  else if(k=='elf'){
+   if(m=='beam')f.push(`Beam ${cxR(a.range+1,1)} tiles long (±${cxR(.25+.07*T,2)} wide, bosses +0.5): ${cxP(1.7+.55*(T-1))} damage to every foe on the line`);
+   else if(m=='volley')f.push(`${T*4-3} homing bolts, 95% damage, split between foes in reach`);
+   else if(m=='moon')f.push(`Moon disc, radius ${cxR(.7+.1*T,2)} tiles: 150% damage, then ${cxP(.65+.15*T)} echo after 0.6 s`);
+   else f.push('Two arcane bolts, 75% damage each');
+   f.push('Archmage ×1.25 damage (DPS only)')}
+  else if(k=='tamer'&&typeof tmAt=='function'){
+   const cap=(m=='lull'?7:11)-Math.min(t.tier,4)*.5,coef=m=='pack'?.45:m=='bond'?.95:.6;
+   f.push('Bell bolt, full damage',`Binds a foe below ${cxP(tmAt(t))} health when the Hush Bell is ready (every ${cap} s). Never bosses`,
+    `${cxSlots(t)} companion ${cxSlots(t)==1?'slot':'slots'}: each bites for ${cxP(coef)} of keeper damage every ${cxR(a.rate*.95,2)} s, scaled by species and stars`);
+   if(m=='bond')f.push('Companions 25% bigger');
+   if(m=='lull')f.push(`Chime, radius ${cxR(.6+.08*T,2)} tiles: slows ${cxR(1+.15*T,2)} s, frail ${cxR(.6+.15*T,2)} s (+30% damage taken)`)}
+  else if(k=='suzuna'&&typeof szR=='function'){
+   const war=m=='szwar',hour=m=='szhour',gold=m=='szgold',rd=.12+.03*t.tier+(war?.02*t.tier:0),rh=.04+.012*t.tier+(hour?.012*t.tier+.03:0),many=3+(t.tier>=3?1:0)+(t.tier>=6?1:0);
+   f.push(`Golden chimes hit ${many} foes for full damage`);
+   if(t.tier>=4)f.push(`Splash: 30% to foes within ${cxR(.45+.05*t.tier,2)} tiles`);
+   f.push(`Rally: heroes within ${cxR(szR(t),2)} tiles deal +${cxP(rd)} damage, attack ${cxP(rh)} faster${t.tier>=2?', +0.2 range':''}`,'Each morale heart (a wave with no life lost, up to 5): +3% damage',
+    `Orders: every ${cxR((war?10:14)-t.tier*.6,1)} s every hero in her ring fires a ×${cxR(1.4+.15*t.tier+(war?.5:0),2)} volley`);
+   if(war)f.push('Chimes leave foes frail for 1 s (+30% damage taken). Second volley follows from rank 3');
+   if(gold)f.push(`Wave tribute: 40 + wave × ${cxR(1+.5*t.tier,2)} gold (other paths: 20 + wave)`,`Foes dying in her reach pay +${cxP(.15+.04*t.tier)} gold. Each volley pays too`);
+   if(hour)f.push(`Chimes slow foes ${cxR(.8+.1*t.tier,1)} s. Each volley slows every foe near her for 2 s`)}
+  return f.filter(Boolean)}
 /* the ultimate, from game.js ultimate() / suzuna.js szUlt() / the class's own tables */
 function cxUlt(k,p,tier,lvl){
- const t=cxTower(k,Math.max(4,tier),p,lvl),a=cxAtk(t),n=a.n,o=t.tier-4,m=up_mech(t),r=2.2+.2*o,kk=1+.05*o,f=[];
- const name=typeof ultimateName=='function'?ultimateName({key:k,tier:4,path:p,seed:7}):U[k].ult,chance=UP_ULT[t.tier]*(1+.12*up_bonus.might)*(k=='ranger'?.6:1);
- if(k=='suzuna'){const w=Math.min(wave,100);
-  if(m=='szwar')f.push(`Frenzy: every hero attacks 30% faster for ${7+2*o} s, then all heroes loose a volley and a second one 0.6 s later.`,`Blast radius ${cxR(2.3+.3*o,1)} tiles: ${cxF(n*30)} damage and a ${cxR(1.5+.3*o,1)} s stun for every foe.`);
-  else if(m=='szgold')f.push(`Pays ${100+3*w*(1+o)} gold now (grows with the wave) and mends ${1+o} crystal ${1+o==1?'life':'lives'}.`,`Blast radius ${cxR(2.3+.3*o,1)} tiles: ${cxF(n*18)} damage and a ${cxR(1.5+.3*o,1)} s stun for every foe.`);
-  else{f.push(`Pushes every foe on the road back ${cxR(1.2+.5*o,1)} tiles (bosses a quarter of that) and stuns them ${cxR(1+.3*o,1)} s.`,`Blast radius ${cxR(2.3+.3*o,1)} tiles: ${cxF(n*20)} damage and a ${cxR(1.5+.3*o,1)} s stun for every foe.`);
-   if(t.tier>=5)f.push(t.tier>=6?'Rank 6: gives the three highest-rank ultimates back in turn (encore).':'Rank 5: gives nearby heroes their ultimates back.')}}
- else{const mult=k=='ranger'||k=='elf'?GM_ULT_PIERCE:GM_ULT_HIT;
-  f.push(`Blast radius ${cxR(r,1)} tiles; every foe inside takes ${cxF(n*kk*mult)} damage (${mult} hits at ×${cxR(kk,2)}).`);
-  if(k=='ranger'||k=='elf')f.push(`Then a rain of arrows hits up to 12 foes anywhere on the road, the ones that arrived first, whether or not they are inside the blast: ${cxF(n*GM_ULT_RAIN)} damage each. A foe inside the blast takes both.`);
-  if(k=='white'||k=='warrior')f.push('Stuns every foe in the blast for 2 s.');
-  if(k=='alch')f.push(`Poisons the blast for 4 s (${cxF(n)} per second) and pays ${15}+wave gold.`);
-  if(m=='lantern')f.push(`Mends ${t.tier-3} crystal ${t.tier-3==1?'life':'lives'}.`);
-  if(k=='tamer')f.push('The whole companion collection charges through the blast.')}
- return{name,chance,tier:t.tier,facts:f,wait:GM_ULT_CD+a.rate/Math.max(chance,.001)}
+  const t=cxTower(k,Math.max(4,tier),p,lvl),a=cxAtk(t),n=a.n,o=t.tier-4,m=up_mech(t),r=2.2+.2*o,kk=1+.05*o,f=[];
+  const name=typeof ultimateName=='function'?ultimateName({key:k,tier:4,path:p,seed:7}):U[k].ult,chance=UP_ULT[t.tier]*(1+.12*up_bonus.might)*(k=='ranger'?.6:1);
+  if(k=='suzuna'){const w=Math.min(wave,100),blast=x=>`Blast radius ${cxR(2.3+.3*o,1)} tiles: ${cxF(n*x)} damage and ${cxR(1.5+.3*o,1)} s stun to every foe`;
+   if(m=='szwar')f.push(`Frenzy: every hero attacks 30% faster for ${7+2*o} s`,'Every hero fires a volley, then a second 0.6 s later',blast(30));
+   else if(m=='szgold')f.push(`Pays ${100+3*w*(1+o)} gold now (grows with the wave), mends ${1+o} crystal ${1+o==1?'life':'lives'}`,blast(18));
+   else{f.push(`Pushes every foe back ${cxR(1.2+.5*o,1)} tiles (bosses a quarter) and stuns ${cxR(1+.3*o,1)} s`,blast(20));
+    if(t.tier>=5)f.push(t.tier>=6?'Rank 6: the three top-rank ultimates return in turn (encore)':'Rank 5: nearby heroes get their ultimates back')}}
+  else{const mult=k=='ranger'||k=='elf'?GM_ULT_PIERCE:GM_ULT_HIT;
+   f.push(`Blast radius ${cxR(r,1)} tiles: ${cxF(n*kk*mult)} damage to every foe inside (${mult} hits at ×${cxR(kk,2)})`);
+   if(k=='ranger'||k=='elf')f.push(`Arrow rain: ${cxF(n*GM_ULT_RAIN)} damage to up to 12 foes anywhere on the road, first arrivals first. Foes in the blast take both`);
+   if(k=='white'||k=='warrior')f.push('Stuns every foe in the blast for 2 s');
+   if(k=='alch')f.push(`Poisons the blast for 4 s (${cxF(n)} per s), pays 15 + wave gold`);
+   if(m=='lantern')f.push(`Mends ${t.tier-3} crystal ${t.tier-3==1?'life':'lives'}`);
+   if(k=='tamer')f.push('Every companion charges through the blast')}
+  return{name,chance,tier:t.tier,facts:f,wait:GM_ULT_CD+a.rate/Math.max(chance,.001)}
 }
 
 /* ---------- how buffs and money combine: every number below is read from the lines named in the comments ----------
@@ -12429,42 +12430,48 @@ function cxUlt(k,p,tier,lvl){
 const cxFoeGold=w=>Math.round(2.6+.12*Math.min(w,100)); /* a plain foe */
 const cxAlchBonus=t=>up_mech(t)=='midas'?.35+.25*t.tier:.15+.1*t.tier;
 const cxX=v=>'×'+cxR(v,2);
+/* a tiny stat chip: number first, short label after; expanders keep their open state across re-renders (cxS.dt) */
+const cxC=(v,l,t)=>`<span class="cxc"${t?` title="${cxEsc(t)}"`:''}><b>${v}</b>${l?` <i>${l}</i>`:''}</span>`;
+const cxDet=(id,sum,body)=>`<details class="cxmore" data-dt="${id}"${cxS.dt[id]?' open':''}><summary>${sum}</summary>${body}</details>`;
 function cxBuffFacts(t){
- const k=t.key,m=up_mech(t),T=t.tier,out=[];
- if(k=='white'||m=='cry'){
-  const a=1+cxAura(t),how=k=='white'?`1.12 + 0.08 × rank ${T} + 0.01 × level ${t.lvl}${m=='holy'?` + 0.1 × (rank ${T} − 1) for Radiance`:''}`:`1.08 + 0.05 × rank ${T}`;
-  out.push({h:k=='white'?'Ally blessing (aura)':'Rallying aura',li:[`At rank ${T}${k=='white'?`, level ${t.lvl}`:''}: ${how} = ${cxX(a)}, so every other hero within 2.2 tiles of this one deals ${cxP(a-1)} more damage.`,
-   'The strongest aura in reach is the only one that counts. A second White Mage, a Warlord or a weaker aura adds nothing, and an aura never lifts the hero that carries it.',
-   'Damage only: no attack speed or range. It multiplies each attack of the heroes it reaches, ultimates and Saki\'s ordered volleys included, but not the bites of a Bellbinder\'s companions. Links add first, then the aura multiplies the total.']})}
- if(k=='alch'){
-  const b=cxAlchBonus(t),w=20,g=cxFoeGold(w),c=2,al=up_alb.gold,f1=1+b+.12*c,f0=1+.12*c;
-  out.push({h:'Gold from this hero\'s kills',li:[`At rank ${T}${m=='midas'?' (Midas)':''}: ${m=='midas'?'+35% + 25% per rank':'+15% + 10% per rank'} = +${cxP(b)} of a foe's gold.`,
-   'It goes to whichever hero dealt the last hit or put the last poison on the foe: this Alchemist\'s kill only counts if it was the last. Range does not matter, and poison ticking afterwards does not change who gets the credit.',
-   `It adds into one sum with the Golden Breadcrumbs (+12% each, up to 4): 1 + ${cxR(b,2)} + 0.12 × Breadcrumbs. The sum is then multiplied by the album gold bonus${al!==1?` (yours: ${cxX(al)})`:''} and rounded. The Breadcrumbs do not multiply the Alchemist's bonus.`,
-   `Example, wave ${w} (a plain foe is worth ${g} gold), with ${c} Breadcrumbs: this Alchemist's kill 1 + ${cxR(b,2)} + ${cxR(.12*c,2)} = ${cxR(f1,2)}, so ${g} × ${cxR(f1,2)}${al!==1?` × ${cxR(al,2)}`:''} = ${Math.round(g*f1*al)} gold. Anyone else's kill: 1 + ${cxR(.12*c,2)} = ${cxR(f0,2)}, so ${Math.round(g*f0*al)} gold.`,
-   ...(m=='midas'?[`Midas also drops ${Math.min(T,5)-1} gold for every flask thrown, and every ultimate pays 15 + wave gold. Both are flat: no multiplier touches them.`]:[`Every ultimate also pays 15 + wave gold, flat.`])]})}
- if(k=='suzuna'){
-  const w=20,gold=m=='szgold',wv=Math.min(wave,100)||w;
-  out.push({h:'Her payouts (separate from kill gold)',li:[`Tribute when each wave ends: ${gold?`40 + wave × ${cxR(1+.5*T,2)}`:'20 + wave'} gold. At wave ${w}: ${Math.round(gold?40+w*(1+.5*T):20+w)}.`,
-   ...(gold?[`Bounty: a foe that dies inside her reach (from any hero's hit or poison) pays an extra ${cxP(.15+.04*T)} of its base gold × the album gold bonus. A plain foe at wave ${w}: ${Math.max(1,Math.round(cxFoeGold(w)*(.15+.04*T)*up_alb.gold))} gold.`,`Each ordered volley pays heroes fired × (3 + wave × 0.1 × rank) gold.`]:[]),
-   'These are extra payouts: the Alchemist bonus and the Golden Breadcrumbs do not change them, and they do not change the foe\'s normal gold.']})}
- return out}
-/* the general explainer in the Codex */
+  const k=t.key,m=up_mech(t),T=t.tier,out=[];
+  if(k=='white'||m=='cry'){
+   const a=1+cxAura(t),how=k=='white'?`1.12 + 0.08 × rank ${T} + 0.01 × level ${t.lvl}${m=='holy'?` + 0.1 × (rank ${T} − 1) Radiance`:''}`:`1.08 + 0.05 × rank ${T}`;
+   out.push({h:k=='white'?'Ally blessing (aura)':'Rallying aura',li:[`${how} = ${cxX(a)}: heroes within 2.2 tiles deal +${cxP(a-1)} damage`,
+    'Only the strongest aura counts, and it never lifts its own hero','Damage only. It covers ultimates and Saki\'s volleys, not Bellbinder companions','Links add first, then the aura multiplies the total']})}
+  if(k=='alch'){
+   const b=cxAlchBonus(t),w=20,g=cxFoeGold(w),c=2,al=up_alb.gold,f1=1+b+.12*c,f0=1+.12*c;
+   out.push({h:'Gold from this hero\'s kills',li:[`+${cxP(b)} of a foe's gold at rank ${T}${m=='midas'?' (Midas: +35% + 25% per rank)':' (+15% + 10% per rank)'}`,
+    'Only the last hit or last poison on a foe earns it, at any range',
+    `Adds into one sum with Golden Breadcrumbs (+12% each, up to 4), then × album gold${al!==1?` (yours ${cxX(al)})`:''}`,
+    `Wave ${w}, ${c} Breadcrumbs: ${g} × ${cxR(f1,2)}${al!==1?` × ${cxR(al,2)}`:''} = ${Math.round(g*f1*al)} gold for this Alchemist's kill, ${Math.round(g*f0*al)} for anyone else's`,
+    m=='midas'?`Flat, no multiplier: ${Math.min(T,5)-1} gold per flask, 15 + wave gold per ultimate`:'Flat, no multiplier: 15 + wave gold per ultimate']})}
+  if(k=='suzuna'){
+   const w=20,gold=m=='szgold';
+   out.push({h:'Her payouts (separate from kill gold)',li:[`Wave tribute: ${gold?`40 + wave × ${cxR(1+.5*T,2)}`:'20 + wave'} gold (wave ${w}: ${Math.round(gold?40+w*(1+.5*T):20+w)})`,
+    ...(gold?[`Bounty: +${cxP(.15+.04*T)} of base gold × album gold when a foe dies in her reach, from any hero's hit or poison (plain foe, wave ${w}: ${Math.max(1,Math.round(cxFoeGold(w)*(.15+.04*T)*up_alb.gold))} gold)`,`Volley pay: heroes fired × (3 + wave × 0.1 × rank) gold`]:[]),
+    'Extra on top: Alchemist bonus and Breadcrumbs do not touch these']})}
+  return out}
+/* the general explainer in the Codex: a compact table, one worked example, the rest behind an expander */
 function cxBuffsSec(){
- const L=cxLinks('warrior'),ld=L.map(l=>l.s.buff.warrior?.dmg||0).filter(Boolean),sum=ld.reduce((a,b)=>a+b,0),prod=ld.reduce((a,b)=>a*(1+b),1);
- const D=cxStat(cxTower('warrior',3,0,5)).dmg,D1=cxStat(cxTower('warrior',3,0,5,{dmg:sum})).dmg,au=1+cxAura(cxTower('white',2,1,5)),D2=D1*au;
- const g=cxFoeGold(20),al=up_alb.gold,cr=cxCrumbs();
- const dmg=[`A hero's damage is one product: base × (1 + 22% per level above 1) × the rank multiplier × (1 + 8% per Lucky Down Feather) × your album damage bonus. Neighbour links sit in that product as one factor, 1 + the sum of the link bonuses, so links add to each other rather than multiplying.`,
-  `Then, at the moment of attack, the strongest aura in reach (White Mage or Warlord, one only) multiplies it, then the Warlord's own ×1.3, an Elf Archmage's ×1.25 or a Black Mage's Tempest ×1.2. A foe marked frail takes ×1.3 from every hero; Ironhide captains take ×0.7 unless frail.`,
-  `Attack interval: base × (1 − the sum of link speed bonuses) × (1 − 4% per rank, up to rank 5) ÷ your album speed bonus. The Squeaky War Horn multiplies the interval by 0.65 for 25 seconds (about 54% more attacks). It counts down only while foes are on the road, it cannot be bought again while it is running, and a Frenzy only raises the time left to at least its own length: neither stacks.`,
-  `Example: a rank 3, level 5 Warrior hits for ${cxF(D,0)}. Warrior links +${cxP(ld[0]||0)} and +${cxP(ld[1]||0)} together make ×${cxR(1+sum,2)} (not ×${cxR(prod,2)}), so ${cxF(D1,0)}. Beside a rank 2, level 5 White Mage (aura ${cxX(au)}) each swing deals ${cxF(D2,0)}.`];
- const gold=[`Every foe carries base gold: 2.6 + 0.12 × wave (wave counted to 100) rounded, ×2.5 for elites and ×14 for bosses. A plain foe is worth ${g} gold at wave 20.`,
-  `When a foe dies you get base × (1 + the Alchemist bonus + 12% per Golden Breadcrumbs) × the album gold bonus${al!==1?` (yours ${cxX(al)})`:''}. The Alchemist bonus and the Breadcrumbs are added into one sum, then that sum is multiplied by the album bonus. The Alchemist bonus only counts if that Alchemist dealt the last hit or put the last poison on the foe, at any range.${cr?` You own ${cr} Breadcrumbs.`:''}`,
-  `Clearing a wave pays (25 + 3 × wave) × the album wave-clear bonus once. Saki's tribute, bounty and volley pay are extra payouts on top of all of this (see her page).`,
-  `Example at wave 20, Midas Alchemist rank 4 with 2 Breadcrumbs: 1 + 1.35 + 0.24 = 2.59, so ${g} × 2.59 = ${Math.round(g*2.59)} gold for its kill, and ${Math.round(g*1.24)} for anyone else's.`];
- const li=a=>a.map(x=>`<li>${cxEsc(x)}</li>`).join('');
- return`<section class="cxs" id="cxbuffs" aria-labelledby="cxbh"><h4 id="cxbh">${ic('gold')}How buffs and money combine</h4>
-  <div class="cxcols"><div><h6>Damage and speed</h6><ul class="cxl small">${li(dmg)}</ul></div><div><h6>Gold</h6><ul class="cxl small">${li(gold)}</ul></div></div></section>`}
+  const L=cxLinks('warrior'),ld=L.map(l=>l.s.buff.warrior?.dmg||0).filter(Boolean),sum=ld.reduce((a,b)=>a+b,0),prod=ld.reduce((a,b)=>a*(1+b),1);
+  const D=cxStat(cxTower('warrior',3,0,5)).dmg,D1=cxStat(cxTower('warrior',3,0,5,{dmg:sum})).dmg,au=1+cxAura(cxTower('white',2,1,5)),D2=D1*au;
+  const g=cxFoeGold(20),al=up_alb.gold,cr=cxCrumbs(),mb=.35+.25*4;
+  const rows=[['Damage and speed'],
+   ['Level','×(1 + 22% per level above 1)'],['Rank','× rank multiplier'],['Neighbour links','Add together first: 1 + sum of bonuses'],['Lucky Down Feather','×(1 + 8% each)'],
+   ['Album',`× damage, speed, range, gold${cxAlbumOn()?' (yours are on)':''}`],['Aura','× the strongest one, at attack time'],['Hero bonus','×1.3 Warlord, ×1.25 Archmage, ×1.2 Tempest'],['Frail foe','×1.3 from every hero'],
+   ['Attack interval','Links add, rank −4% each (to 5), ÷ album. War Horn ×0.65'],
+   ['Gold'],
+   ['Foe gold','2.6 + 0.12 × wave, ×2.5 elite, ×14 boss'],['Kill gold','Foe gold × (1 + Alchemist + 12% per Breadcrumb) × album'],['Wave clear','(25 + 3 × wave) × album, once'],['Saki','Tribute, bounty, volleys: extra, never multiplied']];
+  const tb=rows.map(r=>r.length==1?`<tr><th colspan="2" scope="colgroup" class="grp">${r[0]}</th></tr>`:`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+  const ex=`Example: rank 3, level 5 Warrior ${cxF(D,0)}, links +${cxP(ld[0]||0)} and +${cxP(ld[1]||0)} = ×${cxR(1+sum,2)} (not ×${cxR(prod,2)}) = ${cxF(D1,0)}, beside a rank 2 White Mage (${cxX(au)}) = ${cxF(D2,0)} per swing.`;
+  const det=[`Aura, Warlord, Archmage and Tempest apply at the moment of attack. Ironhide captains take ×0.7 unless frail.`,
+   `War Horn: ×0.65 interval for 25 s (about 54% more attacks). It counts down only while foes are on the road, and cannot be bought while running. Frenzy only raises the time left to its own length.`,
+   `Foe gold counts waves up to 100. Only an Alchemist that landed the last hit or poison gets its bonus.${al!==1?` Your album gold bonus is ${cxX(al)}.`:''}${cr?` You own ${cr} Breadcrumbs.`:''}`,
+   `Gold example, wave 20, Midas rank 4, 2 Breadcrumbs: ${g} × (1 + ${cxR(mb,2)} + 0.24) = ${Math.round(g*(1+mb+.24))} gold for its kill, ${Math.round(g*1.24)} for anyone else's.`];
+  return`<section class="cxs" id="cxbuffs" aria-labelledby="cxbh"><h4 id="cxbh">${ic('gold')}How buffs and money combine</h4>
+   <div class="cxtbl"><table class="cxcomb"><caption class="sr">How each bonus combines</caption><tbody>${tb}</tbody></table></div>
+   <p class="cxfine ex">${ex}</p>${cxDet('buffs','How it works',`<ul class="cxl small">${det.map(x=>`<li>${cxEsc(x)}</li>`).join('')}</ul>`)}</section>`}
 const cxCrumbs=()=>up_bonus.gold||0;
 
 /* ---------- tags, strengths and weaknesses, each traceable to a line of the game ---------- */
@@ -12484,14 +12491,14 @@ function cxWeak(k,p,tier,lvl){const t=cxTower(k,tier,p,lvl),d=cxDps(t),w=[],tg=c
  if(k=='suzuna')w.push('Only one can be on the field, and it costs 10,000 gold to summon.');
  if(k=='tamer')w.push('Needs monsters to be worn down first; bosses cannot be bound.');
  return w}
-const CX_ASSUME=[`The group is ${CX_G} foes bunched in a tight line, ${CX_GAP} tiles apart, all in reach. The hero shoots the foe at the front (the default targeting), so a blast reaches only that foe and those behind it within its radius: a blast radius under ${CX_GAP} tiles catches 1 foe, ${CX_GAP} to ${CX_GAP*2} tiles catches 2, and so on. Swings (Warrior) and pillars of light hit every foe in their circle.`,
- `A beam (Elf Prism) crosses ${CX_BEAM} of the ${CX_G} foes when the hero stands beside the road, as most do; the "up to" figure is for a road running straight at it.`,
- 'DPS = damage per attack ÷ attack interval, plus poison, burn and bleed (refreshed by the next attack, so counted in full while foes stay in reach).',
- 'The attack interval and damage come from the game\'s own formulas (dmgOf, rangeOf, rateOf) with no neighbour links, auras or war horn, but with your album and Lucky Down Feather bonuses. Album crit chance is averaged into direct hits only (not poison or burn).',
- 'Heroes that mark foes frail (Warlord, White Stillness, Saki War Chorus) include the 30% extra damage on their own hits; the Bellbinder\'s Lull only when its frail outlasts the time between bolts. The same frail also boosts every other hero, which is not counted.',
- 'Not counted: ultimates, the Deadeye finisher, auras, volleys ordered by Saki, gold, and the Bellbinder\'s companions. A companion\'s extra DPS is shown on its own, from the weakest monster at one star to the strongest at three stars with its extra effects, because it depends on what you have bound.',
- 'Cost to reach a rank = hero price + every rank price up to it + the level-ups bought while still unranked (the cheapest order). Kills level heroes for free, so real spend is usually lower.',
- 'DPS per 100 gold = single-target DPS ÷ that cost × 100.'];
+const CX_ASSUME=[`The group: ${CX_G} foes in a tight line, ${CX_GAP} tiles apart, all in reach. The hero shoots the front one. A blast radius under ${CX_GAP} tiles catches 1 foe, ${CX_GAP} to ${CX_GAP*2} catches 2, and so on. Swings and pillars hit every foe in the circle.`,
+  `Beam (Elf Prism): crosses ${CX_BEAM} of ${CX_G} foes from beside the road. The "up to" figure is for a road running straight at the hero.`,
+  'DPS = damage per attack ÷ attack interval, plus poison, burn and bleed (counted in full while foes stay in reach).',
+  'Uses the game\'s own damage, range and speed formulas. Includes your album and Lucky Down Feather bonuses. No links, auras or War Horn. Album crit is averaged into direct hits only.',
+  'Frail makers (Warlord, White Stillness, Saki War Chorus) count +30% on their own hits. Bellbinder Lull only when its frail outlasts the gap between bolts. The boost to other heroes is not counted.',
+  'Not counted: ultimates, the Deadeye finisher, auras, Saki\'s volleys, gold, Bellbinder companions. A companion\'s DPS is shown on its own, from the weakest monster at 1 star to the strongest at 3 stars.',
+  'Cost to reach a rank = hero price + every rank price up to it + level-ups bought while unranked (cheapest order). Kills level heroes free, so real spend is lower.',
+  'DPS per 100 gold = one-foe DPS ÷ that cost × 100.'];
 
 /* ================= LINKS: neighbour synergies (upgrades.js SYNERGIES + up_syn) and Saki's rally (suzuna.js) =================
    Facts read from the code, repeated in every explainer:
@@ -12499,58 +12506,56 @@ const CX_ASSUME=[`The group is ${CX_G} foes bunched in a tight line, ${CX_GAP} t
    - it is recomputed whenever a hero is placed, sold, crushed or a save loads, so the buying order never matters.
    - per link, towers.find() takes ONE partner: a second partner beside the same hero adds nothing. Different links add together.
    - each side of a link gets its own bonus; the bonuses feed dmgOf / rateOf / rangeOf (additive before the level and rank multipliers). */
-const CX_REQ="Any level, any upgrade: just buy the partner and place it adjacent. Order doesn't matter.";
 const CX_RALLY="Herald's Rally";
 const cxBuffTxt=b=>b?[b.dmg&&`+${cxP(b.dmg)} damage`,b.haste&&`attacks ${cxP(b.haste)} faster`,b.range&&`+${b.range} range`].filter(Boolean).join(', '):'';
+const cxBuffChips=b=>b?[b.dmg&&cxC('+'+cxP(b.dmg),'damage'),b.haste&&cxC(cxP(b.haste),'faster'),b.range&&cxC('+'+b.range,'range')].filter(Boolean).join(''):'';
 const cxLinks=k=>typeof SYNERGIES!='undefined'?SYNERGIES.filter(s=>s.a==k||s.b==k).map(s=>({name:s.name,me:k,other:s.a==k?s.b:s.a,s})):[];
 const cxArt=k=>(/^[AEIOU]/i.test(cxName(k))?'an ':'a ')+cxName(k);
 const cxOwned=k=>towers.filter(t=>t.key==k);
-const cxNeeds=o=>`Needs ${cxArt(o)} standing on any of the 8 tiles touching this hero (sides or corners).`;
-const cxStack=l=>`Only one ${cxName(l.other)} counts for each ${cxName(l.me)}; a second one beside the same hero adds nothing. Bonuses from different links add together, and every ${cxName(l.me)} is checked on its own.`;
-const cxChange=l=>`If the ${cxName(l.other)} is sold or crushed by a boss the bonus ends at once, and returns when another stands beside. Heroes cannot be moved: sell (70% back) and place again.`;
+const cxNeeds=o=>`${cxArt(o)[0].toUpperCase()+cxArt(o).slice(1)} on any of the 8 touching tiles (corners count)`;
+const cxRules=l=>[`Any level or rank, either bought first`,`One ${cxName(l.other)} counts per ${cxName(l.me)}; different links add`,`Sold or crushed: the bonus ends at once (heroes can't move, sell for 70% back)`];
 const cxRallyNow=()=>typeof szOne=='function'?szOne():null;
 function cxRallyNums(s){ /* szRally() without the morale hearts, from a stand-in or the real Saki */
- const m=up_mech(s),dmg=.12+.03*s.tier+(m=='szwar'?.02*s.tier:0),haste=.04+.012*s.tier+(m=='szhour'?.012*s.tier+.03:0);return{dmg,haste,range:s.tier>=2?.2:0,r:typeof szR=='function'?szR(s):2.4}}
-const cxRallyTxt=n=>`+${cxP(n.dmg)} damage, attacks ${cxP(n.haste)} faster${n.range?`, +${n.range} range`:''}, plus 3% damage per morale heart (up to 5)`;
+  const m=up_mech(s),dmg=.12+.03*s.tier+(m=='szwar'?.02*s.tier:0),haste=.04+.012*s.tier+(m=='szhour'?.012*s.tier+.03:0);return{dmg,haste,range:s.tier>=2?.2:0,r:typeof szR=='function'?szR(s):2.4}}
+const cxRallyTxt=n=>`+${cxP(n.dmg)} damage, attacks ${cxP(n.haste)} faster${n.range?`, +${n.range} range`:''}, +3% damage per morale heart (up to 5)`;
+const cxRallyChips=n=>cxC('+'+cxP(n.dmg),'damage')+cxC(cxP(n.haste),'faster')+(n.range?cxC('+'+n.range,'range'):'')+cxC('+3%','per heart','Morale heart: a wave with no life lost, up to 5');
 /* the 3x3 picture: centre first in DOM order would break the ring, so lay it out explicitly */
 const cxNineHtml=l=>{const c=i=>i==4?`<i class="me">${ic(uiEmblem(l.me))}</i>`:`<i>${ic(uiEmblem(l.other))}</i>`;return`<span class="n9" role="img" aria-label="Diagram: this hero in the middle; the ${cxEsc(cxName(l.other))} may stand on any of the 8 tiles around it">${[0,1,2,3,4,5,6,7,8].map(c).join('')}</span>`};
 const cxPartnerLine=p=>{const r=typeof rankName=='function'?rankName(p):p.d.name,n=cxName(p.key);return`${cxEsc(r==n?n:r+' ('+n+')')}, level ${p.lvl}`};
+const cxRuleList=a=>`<ul class="cxl small">${a.map(x=>`<li>${cxEsc(x)}</li>`).join('')}</ul>`;
 /* the full explainer, used in the Codex. status: field-wide counts */
 function cxLinkFull(l,k){
- const st=cxOwned(l.me),on=st.filter(t=>(t.syn||[]).some(x=>x.name==l.name)),po=cxOwned(l.other);
- const status=!st.length?`You have no ${cxEsc(cxName(l.me))} on the field yet.`+(po.length?` You have ${po.length} ${cxEsc(cxName(l.other))}: place the new hero touching ${po.length>1?'one':'it'}.`:` Buy ${cxEsc(cxArt(l.other))} too.`)
-  :`${on.length} of your ${st.length} ${cxEsc(cxName(l.me))}${st.length>1?'s':''} ${on.length==1&&st.length==1?'is':'are'} linked right now.`+(on.length<st.length?(po.length?` You have ${po.length} ${cxEsc(cxName(l.other))}, but not touching ${on.length==0&&st.length>1?'any of them':st.length-on.length>1?'the others':'it'}.`:` No ${cxEsc(cxName(l.other))} on the field.`):'');
- return`<article class="lk3"><h5>${ic('link')}${cxEsc(l.name)}<small>${cxEsc(cxName(l.me))} + ${cxEsc(cxName(l.other))}</small></h5>${cxNineHtml(l)}<dl>
-  <dt>Effect</dt><dd><b>${cxEsc(cxName(l.me))} (this hero):</b> ${cxBuffTxt(l.s.buff[l.me])}.<br><b>${cxEsc(cxName(l.other))}:</b> ${cxBuffTxt(l.s.buff[l.other])}.</dd>
-  <dt>Condition</dt><dd>${cxNeeds(l.other)}</dd><dt>Requirements</dt><dd>${CX_REQ}</dd>
-  <dt>Right now</dt><dd>${status}</dd><dt>If it changes</dt><dd>${cxChange(l)}</dd><dt>Stacking</dt><dd>${cxStack(l)}</dd></dl></article>`}
+  const st=cxOwned(l.me),on=st.filter(t=>(t.syn||[]).some(x=>x.name==l.name)),po=cxOwned(l.other),me=cxEsc(cxName(l.me)),ot=cxEsc(cxName(l.other));
+  const status=!st.length?`No ${me} yet. `+(po.length?`You have ${po.length} ${ot}: place the new hero touching ${po.length>1?'one':'it'}.`:`Buy ${cxEsc(cxArt(l.other))} too.`)
+   :`${on.length} of ${st.length} ${me}${st.length>1?'s':''} linked.`+(on.length<st.length?(po.length?` ${po.length} ${ot} placed, not touching ${on.length==0&&st.length>1?'any of them':st.length-on.length>1?'the others':'it'}.`:` No ${ot} placed.`):'');
+  return`<article class="lk3"><h5>${ic('link')}${cxEsc(l.name)}<small>${me} + ${ot}</small></h5>${cxNineHtml(l)}<dl>
+   <dt>Effect</dt><dd><span class="cxrow"><b>${me}</b>${cxBuffChips(l.s.buff[l.me])}</span><span class="cxrow"><b>${ot}</b>${cxBuffChips(l.s.buff[l.other])}</span></dd>
+   <dt>Needs</dt><dd>${cxEsc(cxNeeds(l.other))}</dd><dt>Now</dt><dd class="st ${on.length?'on':'off'}">${status}</dd></dl>${cxDet('lk_'+l.name,'Rules',cxRuleList(cxRules(l)))}</article>`}
 function cxRallyFull(){const s=cxRallyNow(),n=cxRallyNums(s||{tier:0,path:null,d:cxD('suzuna')}),others=towers.filter(t=>t.key!='suzuna'),inn=s?others.filter(t=>(t.syn||[]).some(x=>x.name==CX_RALLY)):[];
- return`<article class="lk3"><h5>${ic('link')}${CX_RALLY}<small>Saki Tower + every other hero</small></h5><dl>
-  <dt>Effect</dt><dd><b>Every hero inside her ring:</b> ${cxRallyTxt(n)}${s?'':' (shown for a rank 0 Saki; it grows with her rank)'}.</dd>
-  <dt>Condition</dt><dd>The hero stands within ${cxR(n.r,2)} tiles of Saki (centre to centre). This is a ring around her, not only the 8 touching tiles.</dd>
-  <dt>Requirements</dt><dd>Any hero, any level, any upgrade. Only one Saki can be on the field.</dd>
-  <dt>Right now</dt><dd>${s?`Saki is on the field: ${inn.length} of your ${others.length} other ${others.length==1?'hero is':'heroes are'} inside her ring.`:'Saki is not on the field yet.'}</dd>
-  <dt>If it changes</dt><dd>If Saki is sold, the rally ends at once for everyone. Morale hearts are kept only while no life is lost in a wave.</dd>
-  <dt>Stacking</dt><dd>Adds to the neighbour links above (damage, speed and range all add up).</dd></dl></article>`}
+  return`<article class="lk3"><h5>${ic('link')}${CX_RALLY}<small>Saki Tower + every other hero</small></h5><dl>
+   <dt>Effect</dt><dd><span class="cxrow"><b>Heroes in her ring</b>${cxRallyChips(n)}</span>${s?'':'<span class="cxfine">Shown for a rank 0 Saki; it grows with her rank.</span>'}</dd>
+   <dt>Needs</dt><dd>Within ${cxR(n.r,2)} tiles of Saki, centre to centre (a ring, not just touching tiles)</dd>
+   <dt>Now</dt><dd class="st ${s?'on':'off'}">${s?`${inn.length} of ${others.length} other ${others.length==1?'hero is':'heroes are'} in her ring.`:'Saki is not on the field yet.'}</dd></dl>
+   ${cxDet('lk_rally','Rules',cxRuleList(['Any hero, any level or upgrade','Only one Saki can stand on the field','Sold: the rally ends at once. Morale hearts are kept while no life is lost','Adds to neighbour links (damage, speed and range)']))}</article>`}
 /* the compact tooltip on a hero card: links for a hero you may not own yet */
 function cxCardLinks(k){
- const L=cxLinks(k);if(!L.length)return`<div class="cxt"><small>${k=='suzuna'?'Her rally reaches every hero within her ring: no need to stand beside her.':'No neighbour link. White Mage and Warlord auras and Saki\'s rally still reach it.'}</small></div>`;
- return`<div class="cxt">${L.map(l=>{const n=cxOwned(l.other).length,on=cxName(l.other);
-  return`<div class="cxtl"><b>${ic('link')}${cxEsc(l.name)} · ${cxEsc(on)}</b><span>This hero: ${cxBuffTxt(l.s.buff[k])}.</span><span>${cxEsc(on)}: ${cxBuffTxt(l.s.buff[l.other])}.</span>
-   <em class="${n?'ok':'no'}">${n?ic('check')+`You have ${n}: place beside ${n>1?'one':'it'}`:`No ${cxEsc(on)} on the field yet`}</em></div>`}).join('')}
-  <small>The partner must touch this hero (8 tiles, corners too). Any level or rank, either one bought first. One partner counts per link.</small></div>`}
-/* tooltip on a link chip in the hero panel (hover, keyboard focus) */
+  const L=cxLinks(k);if(!L.length)return`<div class="cxt"><small>${k=='suzuna'?'Her rally reaches every hero in her ring. No need to stand beside her.':'No neighbour link. Auras and Saki\'s rally still reach it.'}</small></div>`;
+  return`<div class="cxt">${L.map(l=>{const n=cxOwned(l.other).length,on=cxName(l.other);
+   return`<div class="cxtl"><b>${ic('link')}${cxEsc(l.name)} · ${cxEsc(on)}</b><span>This hero: ${cxBuffTxt(l.s.buff[k])}</span><span>${cxEsc(on)}: ${cxBuffTxt(l.s.buff[l.other])}</span>
+    <em class="${n?'ok':'no'}">${n?ic('check')+`You have ${n}: place beside ${n>1?'one':'it'}`:`No ${cxEsc(on)} on the field yet`}</em></div>`}).join('')}
+   <small>Partner touches this hero (8 tiles). Any level or rank.</small></div>`}
+/* tooltip on a link chip in the hero panel (hover, keyboard focus): name, effect per side, condition, status, two short rules */
 function cxLinkTip(name){
- const t=sel;if(!t)return cxEsc(name);
- if(name==CX_RALLY){const s=cxRallyNow();if(!s)return cxEsc(name);const n=cxRallyNums(s);
-  return`<div class="cxt big"><h6>${ic('link')}${CX_RALLY}</h6><small>Saki Tower + this hero</small><p><b>Effect:</b> ${cxRallyTxt(n)}.</p><p><b>Needs:</b> this hero within ${cxR(n.r,2)} tiles of Saki (a ring around her). Any level or upgrade.</p><p class="st on">${ic('check')}Active: inside her ring.</p><p><b>If Saki is sold</b> it ends at once. It adds to neighbour links.</p></div>`}
- const l=cxLinks(t.key).find(x=>x.name==name);if(!l)return cxEsc(name);
- const act=(t.syn||[]).find(x=>x.name==name),p=act?.partner,on=cxName(l.other);
- return`<div class="cxt big"><h6>${ic('link')}${cxEsc(l.name)}</h6><small>${cxEsc(cxName(l.me))} + ${cxEsc(on)}</small>
-  <p><b>${cxEsc(cxName(l.me))}:</b> ${cxBuffTxt(l.s.buff[l.me])}.<br><b>${cxEsc(on)}:</b> ${cxBuffTxt(l.s.buff[l.other])}.</p>
-  <p><b>Needs:</b> ${cxEsc(cxArt(l.other))} on any of the 8 tiles touching this hero (corners count). Any level or upgrade, either bought first.</p>
-  <p class="st ${p?'on':'off'}">${p?ic('check')+'<b>Active</b> with '+cxPartnerLine(p):'<b>Inactive:</b> no '+cxEsc(on)+' beside this hero yet.'}</p>
-  <p><b>If the ${cxEsc(on)} is sold</b> the bonus ends at once. One ${cxEsc(on)} counts per hero; different links add. <em>Click for details.</em></p></div>`}
+  const t=sel;if(!t)return cxEsc(name);
+  if(name==CX_RALLY){const s=cxRallyNow();if(!s)return cxEsc(name);const n=cxRallyNums(s);
+   return`<div class="cxt big"><h6>${ic('link')}${CX_RALLY}</h6><small>Saki Tower + this hero</small><p>${cxRallyTxt(n)}</p><p><b>Needs:</b> within ${cxR(n.r,2)} tiles of Saki</p><p class="st on">${ic('check')}Active: inside her ring</p><ul><li>Any level or upgrade</li><li>Sold: ends at once. Adds to links</li></ul></div>`}
+  const l=cxLinks(t.key).find(x=>x.name==name);if(!l)return cxEsc(name);
+  const act=(t.syn||[]).find(x=>x.name==name),p=act?.partner,on=cxName(l.other);
+  return`<div class="cxt big"><h6>${ic('link')}${cxEsc(l.name)}</h6><small>${cxEsc(cxName(l.me))} + ${cxEsc(on)}</small>
+   <p><b>${cxEsc(cxName(l.me))}:</b> ${cxBuffTxt(l.s.buff[l.me])}<br><b>${cxEsc(on)}:</b> ${cxBuffTxt(l.s.buff[l.other])}</p>
+   <p><b>Needs:</b> ${cxEsc(cxArt(l.other))} on a touching tile (corners count)</p>
+   <p class="st ${p?'on':'off'}">${p?ic('check')+'<b>Active</b> with '+cxPartnerLine(p):'<b>Inactive:</b> no '+cxEsc(on)+' beside this hero'}</p>
+   <ul><li>Any level, either bought first</li><li>Sold: ends at once. One partner counts</li></ul><em>Click for details.</em></div>`}
 /* the line shown above the board while a hero is chosen for placement */
 function cxHintLine(b,s,o,near,hovering){
  const me=cxName(b),ot=cxName(o),mine=cxBuffTxt(s.buff[b]),theirs=cxBuffTxt(s.buff[o]);
@@ -12565,7 +12570,7 @@ function cxChips(t){
  return h?`<div class="syns">${h}</div>`:''}
 
 /* ================= the Codex overlay ================= */
-const cxS={dn:null,el:null,open:false,k:'warrior',p:0,tier:2,lv:5,adv:false,cmp:false,help:false,was:false,opener:null,A:null,B:null};
+const cxS={dt:{},dn:null,el:null,open:false,k:'warrior',p:0,tier:2,lv:5,adv:false,cmp:false,help:false,was:false,opener:null,A:null,B:null};
 try{cxS.adv=localStorage.getItem(CX_KEY)=='1'}catch(e){}
 const cxOpenNow=()=>cxS.open;
 const cxTopY=()=>Math.round(($('top')?.getBoundingClientRect().bottom||0)+6); /* a link tooltip stays below the top bar (Gold, Lives) */
@@ -12584,7 +12589,7 @@ function cxBuild(){
  document.body.appendChild(el);cxS.el=el;
  const nav=el.querySelector('.cxnav');
  nav.innerHTML=cxKeys().map(k=>`<button type="button" role="tab" id="cxn_${k}" data-k="${k}" aria-selected="false" aria-controls="cxmain" tabindex="-1" style="--c:${uiHueOf(k)}"><img alt="" width="44" height="44"><span><b class="f-${k}">${cxEsc(cxName(k))}</b><i>${cxCoin(U[k].cost)}</i></span></button>`).join('');
- el.addEventListener('click',cxClick);el.addEventListener('change',cxChange_);
+ el.addEventListener('click',cxClick);el.addEventListener('toggle',e=>{const d=e.target.dataset?.dt;if(d)cxS.dt[d]=e.target.open},true);el.addEventListener('change',cxChange_);
  el.addEventListener('pointerdown',e=>{cxS.dn=e.target;e.stopPropagation()}); /* a click closes only if it began on the backdrop too */el.addEventListener('wheel',e=>e.stopPropagation(),{passive:true}); /* nothing reaches the board */
 }
 const cxChange_=e=>{const s=e.target.closest('select[data-s]');if(!s)return;const o=cxS[s.dataset.s],f=s.dataset.f,n=Number(s.value);
@@ -12665,10 +12670,10 @@ function cxHero(){
  const k=cxS.k,d=U[k],t0=cxTower(k,0,null,1),s0=cxStat(t0),lc=l=>lvlCost({d:cxD(k),lvl:l,tier:0}),shown=cxS.tier;
  return`<section class="cxh" style="--c:${uiHueOf(k)}" aria-label="${cxEsc(d.name)} overview"><span class="pface"><img alt="" src="${cxPic(k,shown,cxS.p)}"></span>
   <div class="cxht"><h3 class="f-${k}">${cxEsc(d.name)}</h3><p class="role">${cxEsc(d.desc)}</p>
-   <p class="cxprice"><b>${cxCoin(d.cost)}</b>${k=='suzuna'?' to summon. Only one can stand on the field. After that she ranks up and levels at prices based on '+cxCoin(SZ_D.cost)+'.':' to buy'}</p></div>
-  <div class="cxbuy"><button type="button" class="grn" data-a="pick">${ic(uiEmblem(k))}<span>${k=='suzuna'&&szOne()?'Show Saki':'Choose this hero'}</span></button><small>Closes the Codex and readies this hero for placing, like clicking its card.</small></div>
-  <div class="cxstats">${cxStatTile('dmg','Damage',cxF(s0.dmg,0),'at rank 0, level 1','Damage of one attack')}${cxStatTile('range','Range',cxR(s0.range,2)+' tiles','at rank 0, level 1','Reach, in tiles')}${cxStatTile('rate','Attack every',cxR(s0.rate,2)+'s','at rank 0','Time between attacks')}${cxStatTile('level','Levels','1 to 10',`+22% base damage and +0.04 range per level`,'A level up costs '+lc(1)+' gold at level 1 and '+lc(9)+' at level 9 while unranked, 60% more per rank (up to rank 4)')}</div>
-  <p class="cxfine">Level up: ${cxCoin(lc(1))} for level 2 up to ${cxCoin(lc(9))} for level 10 while unranked; the price rises 60% per rank up to rank 4. Kills also level a hero. Ranks 1 to 6 need a minimum level (below).${cxAlbumOn()?` <span class="alb">Numbers include your album and feather bonuses: ${cxEsc(cxAlbumTxt())}.</span>`:''}</p></section>`}
+   <p class="cxprice"><b>${cxCoin(d.cost)}</b>${k=='suzuna'?' to summon <i class="dot">·</i> one at a time <i class="dot">·</i> upgrades priced from '+cxCoin(SZ_D.cost):' to buy'}</p></div>
+  <div class="cxbuy"><button type="button" class="grn" data-a="pick">${ic(uiEmblem(k))}<span>${k=='suzuna'&&szOne()?'Show Saki':'Choose this hero'}</span></button><small>Closes the Codex, ready to place.</small></div>
+  <div class="cxstats">${cxStatTile('dmg','Damage',cxF(s0.dmg,0),'at rank 0, level 1','Damage of one attack')}${cxStatTile('range','Range',cxR(s0.range,2)+' tiles','at rank 0, level 1','Reach, in tiles')}${cxStatTile('rate','Attack every',cxR(s0.rate,2)+'s','at rank 0','Time between attacks')}${cxStatTile('level','Levels','1 to 10',`+22% damage, +0.04 range each`,'A level up costs '+lc(1)+' gold at level 1 and '+lc(9)+' at level 9 while unranked, 60% more per rank (up to rank 4)')}</div>
+  <p class="cxfine">Level up: ${cxCoin(lc(1))} (Lv 2) to ${cxCoin(lc(9))} (Lv 10), 60% more per rank up to 4. Kills level heroes free.${cxAlbumOn()?` <span class="alb">Includes your bonuses: ${cxEsc(cxAlbumTxt())}.</span>`:''}</p></section>`}
 function cxExplorer(){
  const k=cxS.k,d=U[k],p=cxS.p,tier=cxS.tier,lv=cxS.lv,P=d.paths||[],adv=cxS.adv;
  const rows=[0,1,2,3,4,5,6].map(i=>{const t=cxTower(k,i,p,lv),s=cxStat(t),dp=adv?cxDps(t):null,sp=cxSpend(k,i,lv),L=t.lvl;
@@ -12680,34 +12685,33 @@ function cxExplorer(){
  const ptab=P.map((q,i)=>`<button type="button" class="cxpath${i==p?' on':''}" data-p="${i}" aria-pressed="${i==p}" style="--c:${uiHueOf(k)}"><span class="pi">${ic(uiPathIc(k,i))}</span><span><small>Path ${cxPathLetter(i)}</small><b class="f-${k}">${cxEsc(q.name)}</b><em>${cxEsc(q.desc)}</em></span></button>`).join('');
  const lchips=[1,5,10].map(l=>`<button type="button" class="chip${l==lv?' on':''}" data-l="${l}" aria-pressed="${l==lv}">${l}</button>`).join('');
  return`<section class="cxs" id="cxexp" aria-labelledby="cxexh"><h4 id="cxexh">${ic('star')}Ranks and paths</h4>
-  <p class="cxfine">Rank 1 is shared. At rank 2 the hero commits to one path for good. Choose a path to see where it leads; the table shows the real numbers for each rank at the level you pick.</p>
+  <p class="cxfine">Rank 2 locks in a path for good. Pick one to see its ranks.</p>
   <div class="cxpaths" role="group" aria-label="Path">${ptab}</div>
-  <div class="cxlvl" role="group" aria-label="Preview level"><span>Preview at level</span>${lchips}<span class="cxfine">* a rank needs a minimum level, so it is shown at that level.</span></div>
+  <div class="cxlvl" role="group" aria-label="Preview level"><span>Preview at level</span>${lchips}<span class="cxfine">* shown at the level the rank needs.</span></div>
   <div class="cxlad${adv?' adv':''}" role="group" aria-label="Rank ladder">${rows}</div>${cxDetail()}</section>`}
 function cxDetail(){
  const k=cxS.k,p=cxS.p,i=cxS.tier,lv=cxS.lv,t=cxTower(k,i,p,lv),s=cxStat(t),pv=i>0?cxStat(cxTower(k,i-1,p,lv)):null,facts=cxFacts(t),sp=cxSpend(k,i,lv),d=cxD(k);
- const unl=i==0?`You start here, for ${cxCoin(U[k].cost)}.`:`Locked until the hero reaches <b>level ${cxMin(i)}</b>; then ${cxCoin(cxUp(k,i))} buys it. Cheapest total to get here at level ${t.lvl}: ${cxCoin(sp)}.${i==2?' <b>The path choice is permanent for that hero.</b>':''}${i==4?' <b>Unlocks the ultimate.</b>':''}`;
+ const unl=i==0?`Start here for ${cxCoin(U[k].cost)}`:`Needs <b>hero level ${cxMin(i)}</b> <i class="dot">·</i> rank-up ${cxCoin(cxUp(k,i))} <i class="dot">·</i> total to get here ${cxCoin(sp)}${i==2?' <i class="dot">·</i> <b>path is permanent</b>':''}${i==4?' <i class="dot">·</i> <b>unlocks the ultimate</b>':''}`;
  const rb=Math.min(i,4)*.25+Math.max(0,i-4)*.15;
  return`<div class="cxd" id="cxdet" aria-live="polite"><h5>Rank ${i}: <span class="f-${k}">${cxEsc(cxRank(k,i,p))}</span>${i>=2?` <small>${cxEsc(d.paths[p].name)}</small>`:''}</h5><p class="unl">${ic(i?'lock':'gold')}<span>${unl}</span></p>
   <div class="cxstats">${cxStatTile('dmg','Damage',cxF(s.dmg,0)+(pv?' '+cxDelta(s.dmg,pv.dmg):''),`at level ${t.lvl}`)}${cxStatTile('range','Range',cxR(s.range,2)+(pv?' '+cxDelta(cxR(s.range,2),cxR(pv.range,2)):''),'tiles')}${cxStatTile('rate','Attack every',cxR(s.rate,2)+'s'+(pv?' '+cxDelta(cxR(s.rate,2),cxR(pv.rate,2),true):''),'seconds')}</div>
-  <h6>What this rank does</h6><ul class="cxl">${facts.map(f=>`<li>${cxEsc(f)}</li>`).join('')}</ul>${cxBuffFacts(t).map(b=>`<h6>${cxEsc(b.h)}</h6><ul class="cxl">${b.li.map(f=>`<li>${cxEsc(f)}</li>`).join('')}</ul>`).join('')}
-  <h6>How the numbers move</h6><ul class="cxl"><li>Rank damage ×${UP_DMG[i]}${i?` (rank ${i-1}: ×${UP_DMG[i-1]})`:''}; level ×${cxR(1+.22*(t.lvl-1),2)} (+22% of base per level).</li><li>Range ${cxR(d.range,2)} base + ${cxR(rb,2)} rank + ${cxR(.04*t.lvl,2)} level${up_alb.range!==1?`, ×${cxR(up_alb.range,2)} album`:''}.</li><li>Attack every ${d.rate}s base ×${cxR(1-.04*Math.min(i,5),2)} for rank${cxMech(k,p)=='snipe'&&i>=2?' ×1.7 (Deadeye)':''}${up_alb.haste!==1?` ÷${cxR(up_alb.haste,2)} album`:''}.</li></ul></div>`}
+  <h6>What this rank does</h6><ul class="cxl">${facts.map(f=>`<li>${cxEsc(f)}</li>`).join('')}</ul>
+   ${cxDet('rank','How it works',cxBuffFacts(t).map(b=>`<h6>${cxEsc(b.h)}</h6><ul class="cxl small">${b.li.map(f=>`<li>${cxEsc(f)}</li>`).join('')}</ul>`).join('')+`<h6>How the numbers move</h6><ul class="cxl small"><li>Damage: rank ×${UP_DMG[i]}${i?` (rank ${i-1}: ×${UP_DMG[i-1]})`:''}, level ×${cxR(1+.22*(t.lvl-1),2)} (+22% of base per level)</li><li>Range: ${cxR(d.range,2)} base + ${cxR(rb,2)} rank + ${cxR(.04*t.lvl,2)} level${up_alb.range!==1?`, ×${cxR(up_alb.range,2)} album`:''}</li><li>Every ${d.rate} s base × ${cxR(1-.04*Math.min(i,5),2)} for rank${cxMech(k,p)=='snipe'&&i>=2?' × 1.7 (Deadeye)':''}${up_alb.haste!==1?` ÷ ${cxR(up_alb.haste,2)} album`:''}</li><li>"DPS only" means counted in DPS, not in the Damage figure</li></ul>`)}</div>`}
 function cxUltimate(){
  const k=cxS.k,P=U[k].paths||[],p=cxS.p,u=cxUlt(k,p,Math.max(4,cxS.tier),cxS.lv),locked=cxS.tier<4;
  const names=P.map((q,i)=>`<li class="${i==p?'on':''}"><b>Path ${cxPathLetter(i)}</b> ${cxEsc(q.name)}: <b class="f-${k}">${cxEsc(typeof ultimateName=='function'?ultimateName({key:k,tier:4,path:i,seed:7}):U[k].ult)}</b></li>`).join('');
  return`<section class="cxs" id="cxult" aria-labelledby="cxuh"><h4 id="cxuh">${ic('ult')}Ultimate</h4>
-  <p class="unl">${ic(locked?'lock':'check')}<span>${locked?`<b>Locked.</b> Unlocks at rank 4 (hero level ${cxMin(4)}, ${cxCoin(cxUp(k,4))}). Shown for rank 4 below.`:'<b>Unlocked</b> at the rank you are viewing.'} Each path has its own.</span></p>
+  <p class="unl">${ic(locked?'lock':'check')}<span>${locked?`<b>Locked.</b> Rank 4 at hero level ${cxMin(4)} for ${cxCoin(cxUp(k,4))}. Shown at rank 4.`:'<b>Unlocked</b> at this rank.'}</span></p>
   <ul class="cxl names">${names}</ul>
   <h5>${cxEsc(u.name)} <small>rank ${u.tier}, level ${cxLv(u.tier,cxS.lv)}</small></h5><ul class="cxl">${u.facts.map(f=>`<li>${cxEsc(f)}</li>`).join('')}</ul>
-  <p class="cxfine">It fires by itself, never on command: ${cxR(u.chance*100,1)}% chance on each attack (more with the Lucky Down Feather). Cooldown ${GM_ULT_CD} s for each hero and ${GM_ULT_GAP} s between any two heroes' ultimates, so about once every ${Math.round(u.wait)} s of steady fighting.</p></section>`}
+  <div class="cxchips" role="group" aria-label="Ultimate timing">${cxC(cxR(u.chance*100,1)+'%','per attack','Chance on each attack, more with the Lucky Down Feather')}${cxC(GM_ULT_CD+' s','hero cooldown')}${cxC(GM_ULT_GAP+' s','between heroes')}${cxC('≈'+Math.round(u.wait)+' s','between casts','In steady fighting')}</div><p class="cxfine">Fires by itself, never on command.</p></section>`}
 function cxLinksSec(){
  const k=cxS.k,L=cxLinks(k);
  return`<section class="cxs" id="cxlinks" aria-labelledby="cxlh"><h4 id="cxlh">${ic('link')}Links and bonuses</h4>
-  <p class="cxfine"><b>Links are neighbour bonuses.</b> Each one needs a particular partner hero on any of the 8 tiles touching this hero (sides or corners). There is <b>no level, rank or upgrade requirement</b>, and either hero can be bought first. Both heroes get their own bonus.</p>
+  <p class="cxfine"><b>Stand next to a partner and both heroes gain a bonus.</b> Any level, any rank.</p>
   <div class="cxlinks">${L.map(l=>cxLinkFull(l,k)).join('')||(k=='suzuna'?'':`<p class="cxfine">${cxEsc(cxName(k))} has no neighbour link of its own.</p>`)}${k=='suzuna'?cxRallyFull():''}</div>
-  <details class="cxmore"><summary>Other bonuses that can reach ${cxEsc(cxName(k))}</summary>
-   <article class="lk3"><h5>${ic('holy')}Auras<small>White Mage and Warlord</small></h5><dl><dt>Effect</dt><dd>A White Mage adds ${cxP(cxAura(cxTower('white',0,null,1)))} damage at rank 0 level 1 and more with rank and level (Radiance more again); a Warlord adds ${cxP(.08+.05*2)} to ${cxP(.08+.05*6)} from rank 2 to 6.</dd><dt>Condition</dt><dd>The hero stands within 2.2 tiles (12 tiles: the 8 touching plus the 4 two steps straight out).</dd><dt>Stacking</dt><dd>Only the strongest aura applies. Auras never stack with each other, but they do stack with links.</dd></dl></article>
-   ${k=='suzuna'?'':cxRallyFull()}</details></section>`}
+  ${cxDet('other',`Other bonuses that reach ${cxEsc(cxName(k))}`,`<article class="lk3"><h5>${ic('holy')}Auras<small>White Mage and Warlord</small></h5><dl><dt>Effect</dt><dd><span class="cxrow"><b>White Mage</b>${cxC('+'+cxP(cxAura(cxTower('white',0,null,1))),'damage','At rank 0, level 1. Rises with rank and level, more with Radiance')}</span><span class="cxrow"><b>Warlord</b>${cxC('+'+cxP(.08+.05*2)+' to +'+cxP(.08+.05*6),'damage','Rank 2 to 6')}</span></dd><dt>Needs</dt><dd>Within 2.2 tiles (12 tiles around the hero)</dd></dl>${cxDet('aura','Rules',cxRuleList(['Only the strongest aura applies','Stacks with links']))}</article>
+    ${k=='suzuna'?'':cxRallyFull()}`)}</section>`}
 function cxAdvanced(){
  const k=cxS.k,p=cxS.p,i=cxS.tier,lv=cxS.lv,t=cxTower(k,i,p,lv),s=cxStat(t),dp=cxDps(t),a=dp.a,sp=cxSpend(k,i,lv),tags=cxTags(k,p,i),weak=cxWeak(k,p,i,lv),d=cxD(k);
  const rb=up_mech(t)=='snipe'?' ×1.7 (Deadeye)':'',area=Math.PI*s.range*s.range;
@@ -12716,13 +12720,13 @@ function cxAdvanced(){
  return`<section class="cxs cxa" id="cxadvs" aria-labelledby="cxah"><h4 id="cxah">${ic('eye')}Advanced stats <small>rank ${i}, level ${t.lvl}</small></h4>
   <button type="button" class="cxq" data-a="help" aria-expanded="${cxS.help}" aria-controls="cxassume">${ic('help')}<span>How are these worked out?</span></button>
   <div class="cxassume" id="cxassume"${cxS.help?'':' hidden'} role="note"><b>Assumptions</b><ul class="cxl">${CX_ASSUME.map(x=>`<li>${cxEsc(x)}</li>`).join('')}</ul></div>
-  <div class="cxstats">${cxStatTile('dmg','DPS, one foe',cxF(dp.single),`${cxF(a.s*dp.fl)} per attack${dp.fl>1?' (with its own frail)':''}`,'Sustained damage per second against a single foe in reach'+(k=='tamer'?', from the bell bolt alone':''))}${cxStatTile('burst',`DPS, group of ${CX_G}`,cxF(dp.group),dp.groupMax?`${a.hits} of ${CX_G} foes hit; up to ${cxF(dp.groupMax)} if all ${CX_G} line up with the beam`:`${a.hits} of ${CX_G} foes hit per attack`,'Sustained damage per second against '+CX_G+' bunched foes, shooting the one at the front')}${k=='tamer'?cxStatTile('star','Each companion adds',`+${cxF(dp.perComp[0])} to +${cxF(dp.perComp[1])}`,`DPS, ${dp.slots} ${dp.slots==1?'slot':'slots'}; weakest at 1 star to strongest at 3 stars`,'Not in the DPS figures: it depends on which monsters you have bound'):''}
-   ${cxStatTile('gold','DPS per 100 gold',cxF(dp.single/sp*100,2),`${cxCoin(sp)} to reach`,'Single-target DPS divided by the cheapest total spend to get here')}${cxStatTile('range','Area covered',`≈ ${cxF(area,1)} tiles`,`radius ${cxR(s.range,2)}; ${cxTiles(s.range)} tiles' centres in reach`,'π × range². Some of those tiles are road and scenery.')}
+  <div class="cxstats">${cxStatTile('dmg','DPS, one foe',cxF(dp.single),`${cxF(a.s*dp.fl)} per attack${dp.fl>1?' (with its own frail)':''}`,'Sustained damage per second against a single foe in reach'+(k=='tamer'?', from the bell bolt alone':''))}${cxStatTile('burst',`DPS, group of ${CX_G}`,cxF(dp.group),dp.groupMax?`${a.hits} of ${CX_G} foes hit (up to ${cxF(dp.groupMax)} if all line up)`:`${a.hits} of ${CX_G} foes hit`,'Sustained damage per second against '+CX_G+' bunched foes, shooting the one at the front')}${k=='tamer'?cxStatTile('star','Each companion adds',`+${cxF(dp.perComp[0])} to +${cxF(dp.perComp[1])}`,`DPS, ${dp.slots} ${dp.slots==1?'slot':'slots'}, 1 to 3 stars`,'Not in the DPS figures: it depends on which monsters you have bound'):''}
+   ${cxStatTile('gold','DPS per 100 gold',cxF(dp.single/sp*100,2),`${cxCoin(sp)} to reach`,'Single-target DPS divided by the cheapest total spend to get here')}${cxStatTile('range','Area covered',`≈ ${cxF(area,1)} tiles`,`radius ${cxR(s.range,2)}, ${cxTiles(s.range)} tiles`,'π × range². Some of those tiles are road and scenery.')}
    ${cxStatTile('rate','Effective interval',cxR(s.rate,2)+'s',`${cxR(1/s.rate,2)} attacks per second`,'Base '+d.rate+'s × rank'+rb+(up_alb.haste!==1?' ÷ album':''))}</div>
-  <div class="cxcols"><div><h6>Strengths</h6><div class="tagrow">${tags.map(x=>`<span class="tag" title="${cxEsc(CX_TAG[x][1])}">${cxEsc(CX_TAG[x][0])}</span>`).join('')}</div><ul class="cxl small">${tags.map(x=>`<li><b>${cxEsc(CX_TAG[x][0])}.</b> ${cxEsc(CX_TAG[x][1])}</li>`).join('')}</ul></div>
+  <div class="cxcols"><div><h6>Strengths</h6><div class="tagrow">${tags.map(x=>`<span class="tag" tabindex="0" title="${cxEsc(CX_TAG[x][1])}">${cxEsc(CX_TAG[x][0])}<span class="sr">: ${cxEsc(CX_TAG[x][1])}</span></span>`).join('')}</div></div>
    <div><h6>Weaknesses</h6><ul class="cxl small">${weak.map(x=>`<li>${cxEsc(x)}</li>`).join('')||'<li>None stand out at this rank.</li>'}</ul></div></div>
-  <h6>Best partners (by link)</h6>${best.length?`<ul class="cxl">${best.map(x=>`<li><b>${cxEsc(cxName(x.l.other))}</b> via ${cxEsc(x.l.name)}: this hero ${cxBuffTxt(x.b)}${x.gainG>0?` = DPS ${cxP(x.gain)} (one foe), ${cxP(x.gainG)} (group)`:x.b.range?` (more reach, no direct DPS change)`:''}.</li>`).join('')}</ul>`:`<p class="cxfine">No neighbour link. ${k=='suzuna'?'She is the partner of everyone through her rally ring.':'White Mage / Warlord auras and Saki\'s rally still apply.'}</p>`}
-  <h6>Targeting options</h6><ul class="cxl small">${modes}</ul><p class="cxfine">${k=='warrior'?'The Warrior\'s swing hits every foe in reach, so targeting matters little.':'Change it with the Target button on the placed hero\'s panel.'}</p></section>`}
+  <h6>Best partners (by link)</h6>${best.length?`<ul class="cxl">${best.map(x=>`<li><b>${cxEsc(cxName(x.l.other))}</b> via ${cxEsc(x.l.name)}: ${cxBuffTxt(x.b)}${x.gainG>0?`, DPS +${cxP(x.gain)} (one foe), +${cxP(x.gainG)} (group)`:x.b.range?' (more reach, no DPS change)':''}</li>`).join('')}</ul>`:`<p class="cxfine">No neighbour link. ${k=='suzuna'?'Her rally ring reaches everyone.':'Auras and Saki\'s rally still apply.'}</p>`}
+  <h6>Targeting options</h6><ul class="cxl small">${modes}</ul><p class="cxfine">${k=='warrior'?'The swing hits every foe in reach, so targeting matters little.':'Change it with the Target button on the hero\'s panel.'}</p></section>`}
 function cxCompare(){
  const sl=o=>{const P=U[o.k].paths||[],lv=o.lv,t=cxTower(o.k,o.tier,o.p,lv),s=cxStat(t),dp=cxDps(t),sp=cxSpend(o.k,o.tier,lv);
   return{t,s,dp,sp,cost:sp,dmg:s.dmg,range:s.range,rate:s.rate,single:dp.single,group:dp.group,per:dp.single/sp*100,area:Math.PI*s.range*s.range,tags:cxTags(o.k,o.p,o.tier).map(x=>CX_TAG[x][0]).join(', ')}};
@@ -12817,7 +12821,7 @@ const cxCss=document.createElement('style');cxCss.textContent=`
 #cx .cxlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
 #cx .lk3{position:relative;padding:10px 12px;border-radius:12px;background:#10384c40;box-shadow:inset 0 0 0 1px #6ad8ff55}#cx .lk3 h5{display:flex;align-items:center;gap:7px;margin:0 0 6px;color:#a8f4ff;flex-wrap:wrap}#cx .lk3 h5 .ic{width:22px;height:22px}
 #cx .lk3 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;line-height:1.4}#cx .lk3 dt{font:800 10.5px "Alegreya Sans",sans-serif;letter-spacing:.9px;text-transform:uppercase;color:var(--dim);padding-top:2px}#cx .lk3 dd{margin:0;color:#f0e6d8}
-#cx .n9{float:right;display:grid;grid-template-columns:repeat(3,26px);grid-auto-rows:26px;gap:2px;margin:0 0 6px 8px}#cx .n9 i{display:grid;place-items:center;border-radius:6px;background:#10384c99;box-shadow:inset 0 0 0 1px #6ad8ff66;opacity:.75}#cx .n9 i .ic{width:18px;height:18px}#cx .n9 .me{opacity:1;background:#ffd25a33;box-shadow:inset 0 0 0 2px var(--gold)}
+#cx .lk3:has(.n9){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px}#cx .lk3:has(.n9)>h5{grid-column:1;margin-bottom:2px}#cx .lk3:has(.n9)>.n9{grid-column:2;grid-row:1}#cx .lk3:has(.n9)>dl,#cx .lk3:has(.n9)>details{grid-column:1/-1}#cx .n9{display:grid;grid-template-columns:repeat(3,20px);grid-auto-rows:20px;gap:2px;margin:0 0 4px 8px}#cx .n9 i{display:grid;place-items:center;border-radius:6px;background:#10384c99;box-shadow:inset 0 0 0 1px #6ad8ff66;opacity:.75}#cx .n9 i .ic{width:14px;height:14px}#cx .n9 .me{opacity:1;background:#ffd25a33;box-shadow:inset 0 0 0 2px var(--gold)}
 #cx .cxmore{margin-top:10px}#cx .cxmore summary::before{content:"\\25B8";display:inline-block;margin-right:8px;transition:rotate .15s}#cx .cxmore[open] summary::before{rotate:90deg}#cx .cxmore summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center;color:var(--gold)}#cx .cxmore summary:focus-visible,#cx .cxq:focus-visible{outline:2px solid #fff;outline-offset:2px}#cx .cxmore .lk3{margin-top:8px}
 #cx .cxq{min-height:40px;margin:2px 0 6px}#cx .cxq .ic{width:18px;height:18px}#cx .cxassume{padding:8px 12px;margin-bottom:8px;border-radius:10px;background:#0d0818cc;box-shadow:inset 0 0 0 1px #c49a5288;font-size:13px}#cx .cxassume[hidden]{display:none}
 #cx .cxcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}#cx .tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}#cx .tag{padding:2px 9px;border-radius:12px;background:#ffd25a26;box-shadow:inset 0 0 0 1px #ffd25a77;font-weight:800;font-size:12px;color:var(--gold)}
@@ -12826,6 +12830,10 @@ const cxCss=document.createElement('style');cxCss.textContent=`
 #cx .cxtbl{overflow-x:auto}#cx table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}#cx th,#cx td{padding:7px 10px;text-align:left;border-bottom:1px solid #8a6a3444}#cx tbody th{font-weight:800;color:var(--dim);font-size:12.5px;white-space:nowrap}#cx thead th{font-family:"Cinzel",Georgia,serif;color:var(--gold)}
 #cx td.win{background:#56c64c26;color:#c8ffc0;font-weight:800}#cx .bt{font-style:normal;margin-left:6px;font-size:11px}#cx td.tx{font-size:12.5px}
 #cx .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#cx .cxc{display:inline-flex;align-items:baseline;gap:4px;padding:2px 9px;border-radius:12px;background:#ffd25a1f;box-shadow:inset 0 0 0 1px #ffd25a66;font-size:12.5px;white-space:nowrap}#cx .cxc b{font-size:14px;color:var(--gold);font-variant-numeric:tabular-nums}#cx .cxc i{font-style:normal;color:var(--dim)}
+#cx .cxchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}#cx .cxrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin:0 0 3px}#cx .cxrow>b{min-width:0;margin-right:2px}#cx .dot{font-style:normal;color:var(--dim);margin:0 2px}
+#cx .lk3 dd.st.on{color:#8affb8}#cx .lk3 dd.st.off{color:#ffc8b4}#cx .cxmore .cxl{margin-top:4px}#cx .cxmore h6:first-child{margin-top:4px}#cx .cxmore[data-dt]>summary{min-height:32px;font-size:13px}
+#cx .cxcomb th,#cx .cxcomb td{padding:4px 10px;font-size:13px}#cx .cxcomb tbody th{width:1%;white-space:nowrap;font-size:13px;color:var(--ink)}#cx .cxcomb th.grp{font:800 11px "Alegreya Sans",sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);padding-top:10px;border-bottom:1px solid #c49a5288}#cx p.ex{margin:8px 0 2px;font-size:13px;color:#f0e6d8}
 /* link chips, Explore button and pill outside the Codex */
 #info .cxw{display:flex;flex-direction:column;gap:6px}@media(max-width:700px){#info .cxw{flex-direction:row;flex-wrap:wrap;align-items:center}#info .cxo .l{display:none}}@media(min-width:701px){#info .cxo .sh{display:none}}#info .cxw .syns{flex-wrap:wrap}#info .lk{cursor:pointer}@media(hover:none) and (pointer:coarse){#info .lk,#info .syns span.lk{min-height:40px}}#info .lk:focus-visible{outline:2px solid #fff;outline-offset:1px}#info .syns span.off{color:var(--dim);border-style:dashed;background:#10384c33;white-space:normal;text-align:left}#info .syns span.off .ic{filter:grayscale(1) brightness(.85)}
 #info .cxo{min-height:40px;justify-content:center}#info .cxo .ic{width:20px;height:20px}
@@ -12835,8 +12843,9 @@ body.cx-open #shop #cxo,body.cx-open #swaud{visibility:hidden}
 #tt .cxt{text-align:left;font-size:12.5px;line-height:1.35}#tt .cxtl{display:flex;flex-direction:column;gap:1px;padding:5px 0;border-top:1px solid #6ad8ff33}#tt .cxtl:first-child{border-top:0;padding-top:0}#tt .cxtl b{display:flex;align-items:center;gap:5px;color:#a8f4ff;font-size:13px}#tt .cxtl b .ic{width:17px;height:17px}
 #tt .cxtl em{font-style:normal;font-weight:800;display:flex;align-items:center;gap:4px;margin-top:1px}#tt .cxtl em.ok{color:#8affb8}#tt .cxtl em.no{color:#ffb8a0}#tt .cxtl em .ic{width:14px;height:14px}#tt .cxt small{display:block;color:var(--dim);font-size:11.5px;margin-top:4px}
 #tt.rich:has(.cxt.big){width:288px;text-align:left}#tt .cxt.big h6{display:flex;align-items:center;gap:6px;font:700 16px "Cinzel",Georgia,serif;color:#a8f4ff}#tt .cxt.big h6 .ic{width:20px;height:20px}#tt .cxt.big p{margin:5px 0 0;font-size:12.5px;color:#f0e6d8}#tt .cxt.big p b{color:var(--ink)}#tt .cxt.big .st{display:flex;gap:5px;align-items:flex-start;padding:4px 7px;border-radius:8px;background:#0d0818aa}#tt .cxt.big .st.on{color:#8affb8}#tt .cxt.big .st.off{color:#ffb8a0}#tt .cxt.big .st img{width:22px;height:22px;border-radius:50%}#tt .cxt.big .st .ic{width:16px;height:16px;flex:none;margin-top:1px}
+#tt .cxt.big ul{margin:5px 0 0 16px;padding:0;font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:1px}#tt .cxt.big em{display:block;margin-top:4px;font-size:11.5px;color:var(--dim)}
 @media(max-width:700px){
- #cx{padding:0}#cx .cxp{width:100%;height:100%;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #cx{padding:0}#cx .cxp{width:100%;height:100%;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
  #cx header{padding:6px 8px 6px 10px;flex-wrap:wrap;gap:4px 8px}#cx h2{font-size:17px}#cx h2 .ic{width:24px;height:24px}#cx .cxtools{gap:6px}
  #cx .cxnav{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #c49a5266;padding:6px 8px;gap:5px}#cx .cxnav button{grid-template-columns:36px;min-width:64px;min-height:64px;justify-items:center;padding:4px 4px;text-align:center}#cx .cxnav img{width:36px;height:36px}#cx .cxnav span{display:block}#cx .cxnav b{font-size:11px;line-height:12px}#cx .cxnav i{font-size:10.5px;justify-content:center}
  #cx .cxmain{padding:10px 10px 24px;gap:10px}#cx .cxh{grid-template-columns:68px minmax(0,1fr)}#cx .pface{width:68px;height:76px;grid-row:1}#cx .pface img{width:82px;height:82px;margin:-3px 0 0 -7px}#cx .cxht h3{font-size:21px}#cx .cxbuy{grid-column:1/-1;max-width:none}#cx .cxh .cxstats{grid-column:1/-1}
@@ -13146,8 +13155,8 @@ function gbAlbumCalc(h){
 }
 /*END-ALBUM-CORE*/
 const gbP=v=>+(v*100).toFixed(1)+'%';
-const GB_TXT={crouton:v=>`+${gbP(v.haste)} attack speed`,sock:v=>`+${gbP(v.range)} range`,spoon:v=>`+${gbP(v.dmg)} damage`,pebble:v=>`+${gbP(v.crit)} crit chance, ${Math.round(v.pierce/.3*100)}% of Ironhide armour pierced`,cone:v=>`+${gbP(v.gold)} gold from kills`,
- bean:v=>`+${gbP(v.haste)} attack speed, frenzy lasts ${8+v.frenzy}s`,hat:v=>`-${gbP(v.cost)} level and rank-up costs`,comet:v=>`+${gbP(v.comet)} comet power, ${gbP(v.freeComet)} free comet each wave`,gduck:v=>`+${gbP(v.gold)} kill gold, +${gbP(v.clear)} wave-clear gold`,
+const GB_TXT={crouton:v=>`+${gbP(v.haste)} attack speed`,sock:v=>`+${gbP(v.range)} range`,spoon:v=>`+${gbP(v.dmg)} damage`,pebble:v=>`+${gbP(v.crit)} crit, ${Math.round(v.pierce/.3*100)}% Ironhide armour pierced`,cone:v=>`+${gbP(v.gold)} gold from kills`,
+ bean:v=>`+${gbP(v.haste)} attack speed, frenzy ${8+v.frenzy}s`,hat:v=>`-${gbP(v.cost)} level and rank-up costs`,comet:v=>`+${gbP(v.comet)} comet power, ${gbP(v.freeComet)} free comet per wave`,gduck:v=>`+${gbP(v.gold)} kill gold, +${gbP(v.clear)} wave-clear gold`,
  moon:v=>`+${gbP(v.dmg)} damage, speed, range and gold, -${gbP(v.cost)} costs`};
 /* what a trinket does at s stars (s 0 = per-star hint for one that is not owned yet) */
 const gbBuffText=(id,s)=>GB_TXT[id](gbBuffVals(id,Math.max(1,s)));
@@ -13164,10 +13173,10 @@ function gbMigrate(){
 }
 gbMigrate();
 /* a Pocket Comet may arrive by itself as a wave starts */
-function gbWaveStart(){if(up_alb.freeComet>0&&Math.random()<up_alb.freeComet){gbS.meteors++;if(typeof toast=='function')toast('Pocket Comet: a free comet this wave!','gold')}}
+function gbWaveStart(){if(up_alb.freeComet>0&&Math.random()<up_alb.freeComet){gbS.meteors++;if(typeof toast=='function')toast('Pocket Comet: free comet this wave!','gold')}}
 /* a line for the hero panel in the main game */
 function gbAlbumChip(){const m=up_alb;if(!gbS.alb||!gbS.alb.stars)return'';const s=gbS.alb.sovereign;
- return`<div class="alb${s?' sov':''}" title="Duck Arcade album: permanent for every hero. Damage x${m.dmg.toFixed(2)}, attack speed x${m.haste.toFixed(2)}, range x${m.range.toFixed(2)}, kill gold x${m.gold.toFixed(2)}, costs x${m.cost.toFixed(2)}">${s?'👑':'🦆'} Album <b>+${Math.round((m.dmg-1)*100)}%</b> damage <b>+${Math.round((m.haste-1)*100)}%</b> speed <b>+${Math.round((m.range-1)*100)}%</b> range</div>`}
+ return`<div class="alb${s?' sov':''}" title="Album, every hero: damage ×${m.dmg.toFixed(2)}, speed ×${m.haste.toFixed(2)}, range ×${m.range.toFixed(2)}, kill gold ×${m.gold.toFixed(2)}, costs ×${m.cost.toFixed(2)}">${s?'👑':'🦆'} Album <b>+${Math.round((m.dmg-1)*100)}%</b> damage <b>+${Math.round((m.haste-1)*100)}%</b> speed <b>+${Math.round((m.range-1)*100)}%</b> range</div>`}
 function gbSfx(ev){
  if(typeof gambleSfx=='function')gambleSfx(ev);
  else if(typeof playSfx=='function')playSfx({spin:'drawer',reelStop:'click',charge:'drawer',common:'sell',rare:'levelup',epic:'upgrade',legendary:'victory',capsule:'place'}[ev],{vol:.65,gap:.05});
@@ -13224,7 +13233,7 @@ body.gb3d>*:not(#c):not(#gbx),body.gb3d>*:not(#c):not(#gbx) *{visibility:hidden!
 .gbbanner.show{animation:gbSlam .55s cubic-bezier(.2,1.5,.4,1) forwards}.gbbanner.ten b{display:inline;font-size:clamp(24px,3.2vw,44px)}.gbbanner.ten i{display:inline;margin-left:14px}.gbbanner.low{top:62px}.gbbanner.low::before{opacity:.55}.gbbanner.ten::before{opacity:.7}.gbbanner.low b{font-size:clamp(26px,4.4vw,58px)}
 @keyframes gbSlam{from{opacity:0;transform:scale(3.2) rotate(-6deg)}to{opacity:1;transform:none}}
 .gbodds{position:absolute;right:12px;top:62px;width:min(330px,90vw);max-height:66vh;overflow:auto;background:#140a26f5;border:1px solid #ffd25a;border-radius:12px;padding:12px;font-size:12px;font-weight:500;line-height:1.5}
-.gbodds table{width:100%;border-collapse:collapse}.gbodds td:last-child{text-align:right;white-space:nowrap}.gbodds svg{width:26px;height:26px;vertical-align:middle}.gbodds[hidden]{display:none}`;document.head.append(c)}
+.gbodds table{width:100%;border-collapse:collapse}.gbodds td:last-child{text-align:right;white-space:nowrap}.gbodds svg{width:26px;height:26px;vertical-align:middle}.gbodds[hidden]{display:none}.gbodds b{display:block;margin:10px 0 3px;color:#ffd25a}.gbodds b:first-child{margin-top:0}.gbodds p{margin:4px 0}.gbodds .sum{opacity:.9}.gbodds details{margin-top:10px;font-size:11px;opacity:.75}.gbodds summary{cursor:pointer}.gbodds td{padding:1px 0}`;document.head.append(c)}
 
 const gbBtn=document.createElement('button');gbBtn.id='gmb';gbBtn.innerHTML='🎰 <span>Arcade</span>';gbBtn.title='Duck Arcade (G)';
 const gbBox=document.createElement('div');gbBox.id='gbx';gbBox.setAttribute('aria-label','Duck Arcade');
@@ -13238,8 +13247,12 @@ document.body.append(gbBtn,gbBox);
 gbAlbumApply();
 for(const el of[gbBtn,gbBox])for(const ev of['pointerdown','pointerup','wheel'])el.addEventListener(ev,e=>e.stopPropagation());
 const gbQ=s=>gbBox.querySelector(s);
-gbQ('.gbodds').innerHTML=`<b>Reel odds per spin</b><table>${GB_WIN.map(w=>`<tr><td>${gbSvg(w.s).repeat(3)}</td><td>${w.mult}×${w.fx?' + '+{meteor:'comet',frenzy:'frenzy',level:'level'}[w.fx]:''}${w.gems?' +'+w.gems+'💎':''}</td><td>${+(w.p*100).toFixed(1)}%</td></tr>`).join('')}<tr><td>any pair</td><td>${GB_PAIR.mult}×</td><td>${GB_PAIR.p*100}%</td></tr></table>
-<p>Every spin also gives 1💎. A triple is guaranteed within ${GB_PITY} spins.</p><br><b>Summon odds (each pull)</b><p>Common 70%, Rare 27%, Legendary 3%. Rare or better within ${GB_CPITY} pulls. One pull costs 5× stake or ${GB_GEMS}💎; ten cost ten times one.</p><br><b>Trinkets are permanent buffs</b><p>Every trinket you own strengthens ALL your heroes and the Saki Tower in every run, for good. Each copy is a star: 1 copy = 1 star, up to ${GB_MAX} stars, and every star adds the same small amount (The Moon's IOU adds more with each star). A copy past ${GB_MAX} stars becomes gems instead: ${GB_DUP[0]}💎 for a common, ${GB_DUP[1]}💎 for a rare, ${GB_DUP[2]}💎 for a legendary. Own all 5 commons: +5% damage. All 3 rares: +5% attack speed. Both legendaries: +5% to everything. Every trinket at ${GB_MAX} stars: the Duck Sovereign title and another +5% to everything. The pulled trinket's one-off reward (gold, gems, comet, frenzy, level) still arrives with every pull, duplicates included. Pulling odds and pity do not change. The ★ Bonuses button lists every active buff.</p><br><p>On average you get back a bit less than you put in. In-game gold and gems only: no real money, nothing to buy.</p>`;
+gbQ('.gbodds').innerHTML=`<b>Fortune Reels</b><table>${GB_WIN.map(w=>`<tr><td>${gbSvg(w.s).repeat(3)}</td><td>${w.mult}×${w.fx?' + '+{meteor:'comet',frenzy:'frenzy',level:'level'}[w.fx]:''}${w.gems?' +'+w.gems+'💎':''}</td><td>${+(w.p*100).toFixed(1)}%</td></tr>`).join('')}<tr><td>Any pair</td><td>${GB_PAIR.mult}×</td><td>${GB_PAIR.p*100}%</td></tr></table>
+<p class="sum">Every spin pays 1💎. A triple is guaranteed within ${GB_PITY} spins.</p>
+<b>Star Summon</b><table><tr><td>Common</td><td></td><td>70%</td></tr><tr><td>Rare</td><td></td><td>27%</td></tr><tr><td>Legendary</td><td></td><td>3%</td></tr></table>
+<p class="sum">Rare or better within ${GB_CPITY} pulls. One pull: 5× stake or ${GB_GEMS}💎. Ten pulls cost ten times that.</p>
+<b>Trinkets</b><p class="sum">Each copy adds a star, up to ${GB_MAX}. Stars are permanent buffs for every hero. Extra copies pay ${GB_DUP[0]} / ${GB_DUP[1]} / ${GB_DUP[2]}💎 (common / rare / legendary).</p>
+<details><summary>Fine print</summary><p>Sets: all 5 commons +5% damage. All 3 rares +5% attack speed. Both legendaries +5% to everything. Every trinket at ${GB_MAX} stars: Duck Sovereign and another +5% to everything. The Moon's IOU gains more with each star.</p><p>Every pull still pays its one-off reward, duplicates too. Odds and pity never change. Totals are under ★ Bonuses.</p><p>On average you win back a little less than you stake. Gold and gems exist only in the game.</p></details>`;
 
 /* ---- rewards (rules unchanged) ---- */
 function gbPay(n){if(n>0){gold+=n;ui()}}
@@ -13996,7 +14009,7 @@ function gbSummon(n,withGems){
  if(n==1){hit=fall+1.75;ev.push([fall+.8,()=>{gbMeteorFly(0,0,0,col,.95,2.3);const m=g.meteors[0],p=g.goose.g.position;if(!gbCalm()){m.from.set(p.x,p.y-.5,p.z);gbG.v.copy(m.from).sub(m.to).normalize();m.tail.quaternion.setFromUnitVectors(gbG.s.set(0,1,0),gbG.v)}gbFlash(col,.25);gbRing(p.x,p.y,p.z,col,3.5,false);gbSfx('reelStop')}]);[1.05,1.32,1.55].forEach((d,i)=>ev.push([fall+d,()=>{gbShake(.2+i*.1);g.punch=.3+i*.15;gbRing(0,.56,0,col,5-i,true);gbGather(0,1.75,0,col,40,3)}]))}
  else{got.forEach((t,i)=>{const at=fall+.55+i*.13+(i==9?.25:0),x=(i-4.5)*.42*((i%2)?1:-1),z=rnd(1,-1),c=GB_COL[t[3]];ev.push([at,()=>gbMeteorFly(i,x,z,c,.75,i==9?1.3:.75)],[at+.75,()=>{gbSfx('reelStop');gbShake(.12+t[3]*.1);gbRing(x,.6,z,c,1.6+t[3],true);gbSpark(x,.7,z,c,30+t[3]*25,3.5,{up:1.5})}])});hit=fall+2.9}
  ev.push([hit,()=>{g.shot=3;g.pillarK=1;gbSfx(GB_EV[best]);g.pillar.material.color.set(col);gbCelebrate(best+1,col);g.cel=best>1?99:3;gbFlash(col,.5);gbSpark(0,1.2,0,col,220,9,{life:1.5,up:2})}],[hit+.22,()=>{g.punch=.8;gbShake(.5);gbRing(0,2.4,1.4,0xffffff,5,false);gbConfetti(100)}]);
- if(n==1)ev.push([hit+.3,()=>{g.shot=3;gbShowItem(g.got[0],true);gbSfx('capsule')}],[hit+1.05,()=>{gbUnmask();gbFlash(col,.4);gbRing(0,2.45,1.7,0xffffff,3.4,false);gbSpark(0,2.45,1.8,col,70+best*50,5,{life:1.1});g.lv=best;const[,,name,r,,fx,k]=got[0];gbBanner(name,`${gbTag(res[0])}${GB_RAR[r]}: ${GB_FX[fx](k)}`,GB_HEX[r],true,r+3);gbShowRes(res);gbSay(res[0].dup?`Already at ${GB_MAX} stars: converted to ${res[0].gems} gems`:`${gbBuffText(res[0].t[0],res[0].stars)} (${res[0].stars}/${GB_MAX} stars)`);gbBurst(GB_HEX[r]);gbShake(.3+r*.15);g.punch=.6;gbDuckDo(r?'celebrate':'wiggle');gbConfetti(60+r*80);gbSfx(GB_EV[r]);gbSettle?.();gbPaint()}]);
+ if(n==1)ev.push([hit+.3,()=>{g.shot=3;gbShowItem(g.got[0],true);gbSfx('capsule')}],[hit+1.05,()=>{gbUnmask();gbFlash(col,.4);gbRing(0,2.45,1.7,0xffffff,3.4,false);gbSpark(0,2.45,1.8,col,70+best*50,5,{life:1.1});g.lv=best;const[,,name,r,,fx,k]=got[0];gbBanner(name,`${gbTag(res[0])}${GB_RAR[r]}: ${GB_FX[fx](k)}`,GB_HEX[r],true,r+3);gbShowRes(res);gbSay(res[0].dup?`Maxed at ${GB_MAX} stars: +${res[0].gems} gems`:`${gbBuffText(res[0].t[0],res[0].stars)} (${res[0].stars}/${GB_MAX} stars)`);gbBurst(GB_HEX[r]);gbShake(.3+r*.15);g.punch=.6;gbDuckDo(r?'celebrate':'wiggle');gbConfetti(60+r*80);gbSfx(GB_EV[r]);gbSettle?.();gbPaint()}]);
  else{ev.push([hit+.3,()=>{g.shot=4}]);
   got.forEach((t,i)=>{const last=i==9,at=hit+.5+i*.2+(last?.7:0);ev.push([at,()=>{const thin=g.cam.aspect<.8,x=thin?(i<8?(i%4-1.5)*1.3:i==8?-.65:.65):(i%5-2)*1.34,y=thin?6-(i/4|0)*1.85:i<5?3.55:1.68;gbCard(i,g.got[i],x,y,1.5,1);gbSfx(t[3]?GB_EV[t[3]]:'reelStop');gbSpark(x,y,1.7,GB_COL[t[3]],20+t[3]*40,3+t[3]);if(t[3]){gbShake(.15*t[3]);gbRing(x,y,1.65,GB_COL[t[3]],1.4+t[3]*.5,false)}if(last&&t[3]){g.punch=.6;gbFlash(GB_COL[t[3]],.35);gbConfetti(150)}}])});
   ev.push([hit+3.8,()=>{g.lv=best;const nf=fresh.filter(Boolean).length;gbBanner(['STAR HAUL','RARE HAUL!','LEGENDARY!'][best],`${got.filter(t=>t[3]).length} rare or better${nf?', '+nf+' new':''}${res.some(q=>q.up)?', '+res.filter(q=>q.up).length+' star ups':''}${res.some(q=>q.dup)?', +'+res.reduce((a,q)=>a+(q.gems||0),0)+' gems from duplicates':''}`,GB_HEX[best],'ten');gbBurst(GB_HEX[best]);gbShowRes(res);gbSettle?.();gbPaint()}])}
@@ -14089,13 +14102,13 @@ function gbParticles(dt,t){
 }
 
 /* the album row: icon, stars, name, rarity and what the trinket gives right now */
-function gbCards(){return GB_TR.map(t=>{const fl=gbS.flag?.[t[0]],tag=fl?`<i class="gbf ${fl.k}">${fl.k=='gn'?'NEW!':fl.k=='gu'?'STAR UP! '+fl.stars+'/'+GB_MAX:'+'+fl.gems+' gems'}</i>`:'';const[id,,name,r]=t,s=gbStarsOf(gbS.have,id),txt=s?`${gbBuffText(id,s)} (${s}/${GB_MAX} stars)`:`Not found yet: ${gbBuffText(id,1)} at 1 star`,full=`${name} (${GB_RAR[r]}), ${s?s+' of '+GB_MAX+' stars. ':''}${txt}. ${s>=GB_MAX?'Maxed: more copies pay '+GB_DUP[r]+' gems.':''}`;
+function gbCards(){return GB_TR.map(t=>{const fl=gbS.flag?.[t[0]],tag=fl?`<i class="gbf ${fl.k}">${fl.k=='gn'?'NEW!':fl.k=='gu'?'STAR UP! '+fl.stars+'/'+GB_MAX:'+'+fl.gems+' gems'}</i>`:'';const[id,,name,r]=t,s=gbStarsOf(gbS.have,id),txt=s?gbBuffText(id,s):`Not found: ${gbBuffText(id,1)}`,full=`${name} (${GB_RAR[r]}): ${s?s+'/'+GB_MAX+' stars, ':''}${txt}.${s>=GB_MAX?' Maxed: extra copies pay '+GB_DUP[r]+' gems.':''}`;
  return`<div class="gbc r${r}${s?'':' no'}${s>=GB_MAX?' max':''}" title="${full.replace(/"/g,'&quot;')}">${tag}<em>${gbIcon(t)}</em><b>${name}</b><s>${gbStarStr(s)}</s><small>${GB_RAR[r]} · ${txt}</small></div>`}).join('')}
 /* the Collection bonuses panel: every active total and set */
 function gbCollHtml(){const c=gbS.alb||gbAlbumCalc(gbS.have),t=c.tot,row=(n,v,x='')=>`<tr class="${v?'':'z'}"><td>${n}</td><td>${v?x||'+'+gbP(v):'-'}</td></tr>`;
- return`<b>${c.sovereign?'👑 Duck Sovereign':'Collection bonuses'}</b><p>Permanent buffs for every hero and the Saki Tower, in every run. ${c.owned}/${GB_TR.length} trinkets, ${c.stars}/${GB_TR.length*GB_MAX} stars.</p><table>
- ${row('Damage',t.dmg)}${row('Attack speed',t.haste,`+${gbP(t.haste)} (cooldown -${gbP(1-1/(1+t.haste))})`)}${row('Range',t.range)}${row('Gold from kills',t.gold)}${row('Wave-clear gold',t.clear)}${row('Level and rank-up costs',t.cost,'-'+gbP(t.cost))}${row('Crit chance (double hits)',t.crit)}${row('Ironhide armour pierced',t.pierce,Math.round(t.pierce/.3*100)+'%')}${row('Frenzy length',t.frenzy,'+'+t.frenzy+'s')}${row('Comet power',t.comet)}${row('Free comet each wave',t.freeComet)}</table>
- <br><b>Set bonuses</b><table>${c.sets.map(q=>`<tr class="${q.got?'on':'z'}"><td>${q.got?'✔':'○'} ${q.name}<br><small>${q.need}</small></td><td>${q.txt}</td></tr>`).join('')}</table><p>"Everything" means damage, attack speed, range and gold (costs fall by half as much).</p>`}
+ return`<b>${c.sovereign?'👑 Duck Sovereign':'Collection bonuses'}</b><p class="sum">Permanent, every hero and the Saki Tower. ${c.owned}/${GB_TR.length} trinkets, ${c.stars}/${GB_TR.length*GB_MAX} stars.</p><table>
+ ${row('Damage',t.dmg)}${row('Attack speed',t.haste)}${row('Range',t.range)}${row('Gold from kills',t.gold)}${row('Wave-clear gold',t.clear)}${row('Level and rank-up costs',t.cost,'-'+gbP(t.cost))}${row('Crit chance',t.crit)}${row('Ironhide armour pierced',t.pierce,Math.round(t.pierce/.3*100)+'%')}${row('Frenzy length',t.frenzy,'+'+t.frenzy+'s')}${row('Comet power',t.comet)}${row('Free comet each wave',t.freeComet)}</table>
+ <b>Sets</b><table>${c.sets.map(q=>`<tr class="${q.got?'on':'z'}"><td>${q.got?'✔':'○'} ${q.name}<br><small>${q.need}</small></td><td>${q.txt}</td></tr>`).join('')}</table><p class="sum"><small>Everything = damage, attack speed, range, gold. Costs drop half as much.</small></p>`}
 function gbPaint(){
  if(!gbS.open)return;const c=gbStake(),busy=gbS.busy;
  const txt=(e,v)=>{if(e._v!==v){e._v=v;e.innerHTML=v}};
@@ -14109,7 +14122,7 @@ function gbPaint(){
  for(const p of gbBox.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!=gbS.mode;
  txt(gbQ('.gbalbum'),gbCards());gbQ('.gbalbum').classList.toggle('sov',!!gbS.alb?.sovereign);
  if(!gbQ('.gbcoll').hidden)txt(gbQ('.gbcoll'),gbCollHtml());
- txt(gbQ('.gbmeta'),gbS.mode=='reels'?`Lucky pity ${gbS.pity}/${GB_PITY} · streak ${gbS.streak} · G or Esc returns to battle`:`${gbS.alb?.sovereign?'👑 DUCK SOVEREIGN · ':''}Found ${GB_TR.filter(t=>gbS.have[t[0]]).length}/${GB_TR.length} · ${gbS.alb?.stars|0}/${GB_TR.length*GB_MAX} stars · rare pity ${gbS.cpity}/${GB_CPITY}${busy?' · click or Space to skip':''}`);
+ txt(gbQ('.gbmeta'),gbS.mode=='reels'?`Pity ${gbS.pity}/${GB_PITY} · streak ${gbS.streak} · G or Esc: back to battle`:`${gbS.alb?.sovereign?'👑 DUCK SOVEREIGN · ':''}Found ${GB_TR.filter(t=>gbS.have[t[0]]).length}/${GB_TR.length} · ${gbS.alb?.stars|0}/${GB_TR.length*GB_MAX} stars · rare pity ${gbS.cpity}/${GB_CPITY}${busy?' · click or Space to skip':''}`);
 }
 function gbMode(m){if(gbS.busy)return;gbS.mode=m;gbS.auto=false;gbQ('.gbodds').hidden=true;gbBanner();gbSay(m=='reels'?'Match three for glory':'Call a treasure down from the stars');const g=gbG;gbClearSummon();g.cel=0;g.slot.visible=m=='reels';g.sum.visible=m=='caps';g.skyU.tint.value.set(m=='reels'?0x6a2aa8:0x1a4aa8);
  g.pos.set(3,3.4,13);g.look.set(0,2,0);gbPaint()}
@@ -14356,22 +14369,22 @@ const ICON={on:'sound',off:'mute'};
 
 /* ---------- what each slider is ---------- */
 const GROUPS=[
- ['Overall',[['master','Master volume','Everything at once (the loudness ceiling still protects your ears)']]],
+ ['Overall',[['master','Master volume','Everything at once']]],
  ['Music and atmosphere',[
-  ['music','Music','Background music: the intro score, battle, night and biome themes, the arcade tune'],
-  ['ambience','Ambience','Day and night nature beds and the wind']]],
+  ['music','Music','Intro, battle, night and arcade themes'],
+  ['ambience','Ambience','Nature sounds and wind']]],
  ['Voices',[
-  ['narrator','Narrator voice','Saki: story, tutorial and intro narration, her lines as a hero'],
-  ['ultvoice','Ultimate shouts','The Japanese ultimate calls (they need the Narrator switch in Settings)']]],
+  ['narrator','Narrator voice','Saki: story, tutorial and intro'],
+  ['ultvoice','Ultimate shouts','Japanese ultimate calls (needs Narrator on)']]],
  ['Effects',[
-  ['ultfx','Ultimate sound effects','Charge-ups, whooshes, the held breath and the impact of ultimates'],
-  ['combat','Combat effects','Attacks, hits, explosions, projectiles, and the effects in the intro film'],
-  ['events','Game events','Wave horns, building and upgrading, level-ups, victory and defeat'],
-  ['voices','Boss and monster sounds','Boss arrivals, roars, hits, deaths and signature moves'],
-  ['ui','UI and shop','Clicks, the drawer, purchases, duck quacks'],
-  ['arcade','Arcade and gacha','Reels, capsules, wins and the jackpot']]]];
+  ['ultfx','Ultimate sound effects','Charge-ups, whooshes and impacts'],
+  ['combat','Combat effects','Attacks, hits, explosions, projectiles'],
+  ['events','Game events','Wave horns, upgrades, level-ups, win and loss'],
+  ['voices','Boss and monster sounds','Boss arrivals, roars and deaths'],
+  ['ui','UI and shop','Clicks, purchases, duck quacks'],
+  ['arcade','Arcade and gacha','Reels, capsules and wins']]]];
 const LABEL={};for(const g of GROUPS)for(const[k,n]of g[1])LABEL[k]=n;
-const OPTS=[['duck','Duck other sounds when the narrator speaks','Music and effects dip while a voice talks'],['hideMute','Mute when the tab is hidden','Silence while you are in another tab or window']];
+const OPTS=[['duck','Dip sound under voices','Music and effects dip while Saki talks'],['hideMute','Mute when the tab is hidden','Silent while this tab is hidden']];
 
 /* ---------- styles ---------- */
 const css=document.createElement('style');css.textContent=`
@@ -14405,7 +14418,7 @@ document.head.appendChild(css);
 
 /* ---------- the panel ---------- */
 const el=document.createElement('aside');el.id='smix';el.className='p drawer';el.setAttribute('role','dialog');el.setAttribute('aria-label','Sound settings');
-el.innerHTML=`<button type="button" class="close ib" aria-label="Close sound settings">${ic('x')}</button><h2>${ic(ICON.on)}Sound</h2><p class="lede">Every change applies at once and is remembered. Arrow keys move a slider by 1%, Page Up and Page Down by 10%. M mutes everything.</p><div class="body"></div>`;
+el.innerHTML=`<button type="button" class="close ib" aria-label="Close sound settings">${ic('x')}</button><h2>${ic(ICON.on)}Sound</h2><p class="lede">Saves as you go. Arrows move 1%, Page Up/Down 10%. M mutes.</p><div class="body"></div>`;
 const bodyEl=el.querySelector('.body'),rows={},opts={};
 const pct=v=>Math.round(v*100);
 for(const[title,list]of GROUPS){const h=document.createElement('h3');h.textContent=title;bodyEl.appendChild(h);
@@ -14417,7 +14430,7 @@ for(const[title,list]of GROUPS){const h=document.createElement('h3');h.textConte
 {const h=document.createElement('h3');h.textContent='Listening';bodyEl.appendChild(h);
  for(const[k,name,desc]of OPTS){const r=document.createElement('div');r.className='set';r.innerHTML=`<span><b></b><small></small></span><button type="button" class="sw" role="switch"></button>`;
   r.querySelector('b').textContent=name;r.querySelector('small').textContent=desc;const b=r.querySelector('.sw');b.setAttribute('aria-label',name);r.onclick=()=>M.setOpt(k,!M.opt(k));opts[k]=b;bodyEl.appendChild(r)}
- const r=document.createElement('div');r.className='set';r.innerHTML=`<span><b>Loudness</b><small>Night mode squeezes loud peaks so a house stays asleep</small></span><div class="seg" role="radiogroup" aria-label="Loudness"></div>`;
+ const r=document.createElement('div');r.className='set';r.innerHTML=`<span><b>Loudness</b><small>Night mode tames loud peaks</small></span><div class="seg" role="radiogroup" aria-label="Loudness"></div>`;
  const seg=r.querySelector('.seg');for(const[v,n]of[[false,'Normal'],[true,'Night mode']]){const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.textContent=n;b.onclick=()=>M.setOpt('night',v);b.dataset.v=v;seg.appendChild(b)}opts.night=seg;bodyEl.appendChild(r)}
 {const b=document.createElement('button');b.type='button';b.className='rs';b.textContent='Reset to defaults';b.onclick=()=>{M.reset();status('Sound settings reset to defaults.')};bodyEl.appendChild(b);
  const s=document.createElement('div');s.className='st';s.setAttribute('role','status');bodyEl.appendChild(s);var stEl=s}
@@ -14487,7 +14500,7 @@ function speakerBtn(id,cls,tip){const b=document.createElement('button');b.type=
 function paintButtons(){const off=M.muted('master');for(const b of bs){b.innerHTML=ic(off?ICON.off:ICON.on);b.classList.toggle('muted',off)}}
 {const top=$('ctl'),mb=$('menub');if(top&&mb)top.insertBefore(speakerBtn('soundb','ib','Sound: volume of everything (M mutes)'),mb)}
 {const f=document.createElement('div');f.id='swaud';f.appendChild(speakerBtn('swbtn','ib','Sound settings'));document.body.appendChild(f)}
-{const m=$('menu'),s=$('setb');if(m){const b=document.createElement('button');b.id='soundm';b.innerHTML=ic(ICON.on)+'<span>Sound</span><kbd>M</kbd>';b.onclick=()=>toggle(b);b.title='Opens the sound mixer; M mutes everything';if(s)m.insertBefore(b,s);else m.appendChild(b);
+{const m=$('menu'),s=$('setb');if(m){const b=document.createElement('button');b.id='soundm';b.innerHTML=ic(ICON.on)+'<span>Sound</span><kbd>M</kbd>';b.onclick=()=>toggle(b);b.title='Sound mixer. M mutes all';if(s)m.insertBefore(b,s);else m.appendChild(b);
   const st=document.createElement('style');st.textContent='#menu #soundm{order:1}';document.head.appendChild(st)}}
 {const l=$('setl');if(l){const r=document.createElement('div');r.className='set';r.innerHTML=`${ic(ICON.on)}<span><b>Sound</b><small>Music, voices and effects: a volume slider for each</small></span><button type="button" class="smopen">Open</button>`;
   r.lastChild.onclick=e=>{e.stopPropagation();open(e.currentTarget)};l.prepend(r)}}
