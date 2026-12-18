@@ -6417,7 +6417,7 @@ function buyItem(id){const s=SHOP.find(x=>x.id==id);if(!s||!shopState(id).ok)ret
    Evaluation per stat:  dmg/gold: base x (1 + sum of add rules) x product of mul rules; range: sum of add rules, then mul rules; haste: attack
    interval = (1 - sum of add rules) x mul rules (a rule value below 1 is faster); album last. The ORDER of the rules in the list is the order of
    the multiplications, so legacy mode reproduces the old numbers to the last bit. */
-const BUFF_MODE=(()=>{try{return localStorage.getItem('sw_buffmode')==='v2'?'v2':'legacy'}catch(e){return'legacy'}})();
+const BUFF_MODE=(()=>{try{return localStorage.getItem('sw_buffmode')==='legacy'?'legacy':'v2'}catch(e){return'v2'}})();
 /* PENDING USER DECISIONS: individually switchable engine/economy changes that ship with v2. All 0 in legacy (whatever localStorage says). In v2 they default ON;
    switch any off (or A/B them) with localStorage sw_bufftune='{"copyTax":0,"noFlaskCoin":0}'. Values: 0 off, 1 on (wvHp: the strength, 1 = +22% hp, 1.14 = +25%).
      copyTax      hero price +20% per copy of its class beyond the 6th (the 7th costs +20%, the 8th +40%), recorded at purchase for the hero's upgrade costs
